@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BunkMate — Attend Smart. Bunk Safe.</title>
+<meta name="theme-color" content="#17152D">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('bunkmate.theme')||'royal')}catch(e){}</script>
+<meta name="description" content="BunkMate is an attendance and recovery simulator for college students. Attend Smart. Bunk Safe.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238B5CF6'/%3E%3Cpath d='M9 16.5l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --bg:#17152D; --sidebar:#13112A; --card:#282044; --card-in:#1F1A38;
+  --primary:#8B5CF6; --primary-hi:#9D74F8; --secondary:#C4B5FD;
+  --success:#22C55E; --warning:#F59E0B; --danger:#EF4444;
+  --text:#F8FAFC; --muted:#A7A2BD;
+  --border:rgba(196,181,253,.14); --track:rgba(196,181,253,.13);
+  --shadow:0 8px 24px rgba(8,6,24,.28);
+}
+/* ---------- Theme: Midnight ---------- */
+html[data-theme="midnight"]{
+  --bg:#0B1220; --sidebar:#0A0F1A; --card:#111B2E; --card-in:#0D1522;
+  --primary:#3B82F6; --primary-hi:#60A5FA; --secondary:#93C5FD;
+  --border:rgba(147,197,253,.14); --track:rgba(147,197,253,.13);
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+}
+html[data-theme="midnight"] .topbar{background:rgba(11,18,32,.94)}
+html[data-theme="midnight"] .toast{background:#1E293B}
+html[data-theme="midnight"] option{background:#111B2E;color:#F8FAFC}
+
+/* ---------- Theme: Light ---------- */
+html[data-theme="light"]{
+  --bg:#F8FAFC; --sidebar:#FFFFFF; --card:#FFFFFF; --card-in:#F1F5F9;
+  --primary:#7C3AED; --primary-hi:#6D28D9; --secondary:#7C3AED;
+  --text:#0F172A; --muted:#64748B;
+  --border:rgba(100,116,139,.18); --track:rgba(100,116,139,.14);
+  --shadow:0 4px 16px rgba(15,23,42,.08);
+}
+html[data-theme="light"] .topbar{background:rgba(248,250,252,.94)}
+html[data-theme="light"] .toast{background:#FFFFFF}
+html[data-theme="light"] option{background:#FFFFFF;color:#0F172A}
+html[data-theme="light"] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg.lucide{width:18px;height:18px;stroke-width:2;flex-shrink:0}
+:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+b,strong{font-weight:600}
+
+/* ---------- Top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:64px;background:rgba(23,21,45,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 20px;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;width:228px;flex-shrink:0;cursor:pointer;transition:opacity .15s}
+.brand:hover{opacity:.88}
+.brand:active{opacity:.72}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--primary);display:grid;place-items:center;color:#fff}
+.brand-name{font-weight:700;font-size:18px;letter-spacing:-.01em}
+.menu-btn{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--border);place-items:center;color:var(--secondary)}
+.welcome{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.welcome b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.welcome span{font-size:12px;color:var(--muted)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.sem-pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);font-size:12.5px;color:var(--secondary);white-space:nowrap}
+.sem-pill svg{width:15px;height:15px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;color:var(--secondary)}
+
+/* ---------- Sidebar ---------- */
+.sidebar{position:fixed;top:64px;bottom:0;left:0;width:248px;background:var(--sidebar);border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:6px;z-index:30;transition:transform .25s ease;overflow-y:auto}
+.nav-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:0 14px 8px;opacity:.8}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--muted);font-weight:500;text-align:left;width:100%;transition:background .2s,color .2s}
+.nav-item:hover{background:rgba(139,92,246,.09);color:var(--text)}
+.nav-item.active{background:rgba(139,92,246,.17);color:#fff;box-shadow:inset 3px 0 0 var(--primary)}
+.nav-item.active svg{color:var(--secondary)}
+.side-foot{margin-top:auto;padding:16px;border:1px solid var(--border);border-radius:14px;background:rgba(139,92,246,.07)}
+.side-foot b{display:block;font-size:13.5px;color:var(--secondary)}
+.side-foot span{font-size:12px;color:var(--muted)}
+.scrim{position:fixed;inset:64px 0 0 0;background:rgba(8,6,24,.6);z-index:25;opacity:0;pointer-events:none;transition:opacity .25s}
+
+/* ---------- Layout ---------- */
+.main{margin-left:248px;padding:88px 28px 48px}
+.content{max-width:1240px;margin:0 auto}
+.page{display:none}
+.page.active{display:block;animation:pagein .3s ease}
+@keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head p{color:var(--muted);margin-top:4px}
+.grid{display:grid;gap:18px}
+.g-4{grid-template-columns:repeat(4,1fr)}
+.g-2{grid-template-columns:repeat(2,1fr)}
+.g-1-2{grid-template-columns:1fr 2fr}
+.g-2-1{grid-template-columns:2fr 1fr}
+.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--shadow);scroll-margin-top:84px;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card-title{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.card-head .card-title{margin:0}
+.card>.card-title{margin-bottom:16px}
+.ti{width:32px;height:32px;border-radius:10px;background:rgba(139,92,246,.16);color:var(--secondary);display:grid;place-items:center;flex-shrink:0}
+.ti.success{background:rgba(34,197,94,.14);color:#4ADE80}
+.ti.warning{background:rgba(245,158,11,.14);color:#FBBF24}
+.ti.danger{background:rgba(239,68,68,.14);color:#F87171}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ---------- Summary cards ---------- */
+.sum{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px}
+.sum-top{display:flex;justify-content:space-between;align-items:flex-start}
+.sum-label{font-size:12.5px;color:var(--muted);font-weight:500}
+.sum-val{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
+.sum-sub{font-size:12.5px;color:var(--muted);min-height:36px}
+.ind{display:flex;gap:3px;height:5px;margin-top:6px}
+.ind>span{display:block;border-radius:99px;height:100%;background:var(--track)}
+.ind>span.f{animation:grow .6s ease}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+
+/* ---------- Buttons / badges ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;transition:background .2s,transform .1s,border-color .2s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-hi)}
+.btn.ghost{border:1px solid var(--border);color:var(--text);background:rgba(196,181,253,.04)}
+.btn.ghost:hover{border-color:rgba(196,181,253,.35);background:rgba(196,181,253,.09)}
+.btn.danger-ghost{border:1px solid rgba(239,68,68,.35);color:#F87171}
+.btn.danger-ghost:hover{background:rgba(239,68,68,.1)}
+.btn.block{width:100%}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge svg{width:13px;height:13px}
+.badge.success{background:rgba(34,197,94,.14);color:#4ADE80}
+.badge.warning{background:rgba(245,158,11,.14);color:#FBBF24}
+.badge.danger{background:rgba(239,68,68,.14);color:#F87171}
+.badge.muted{background:rgba(167,162,189,.14);color:var(--muted)}
+.c-success{color:#4ADE80}.c-warning{color:#FBBF24}.c-danger{color:#F87171}.c-muted{color:var(--muted)}
+
+/* ---------- Form ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>span{font-size:12.5px;color:var(--muted);font-weight:500}
+input,select{background:var(--card-in);border:1px solid var(--border);border-radius:10px;padding:11px 14px;width:100%;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:rgba(167,162,189,.55)}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+input:disabled{opacity:.45;cursor:not-allowed}
+select{appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A7A2BD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+option{background:#282044;color:var(--text)}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+.form-grid .span2{grid-column:span 2}
+.form-err{color:#F87171;font-size:13px;margin:-4px 0 14px;display:flex;gap:6px;align-items:flex-start}
+.form-err svg{width:15px;height:15px;margin-top:2px}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:8px 14px;border-radius:10px;border:1px solid var(--border);color:var(--muted);font-weight:600;transition:all .2s}
+.chip:hover{color:var(--text);border-color:rgba(196,181,253,.35)}
+.chip.on{background:rgba(139,92,246,.2);border-color:var(--primary);color:#fff}
+
+/* ---------- Progress ---------- */
+.bar{position:relative;height:10px;border-radius:99px;background:var(--track)}
+.bar .fill{height:100%;border-radius:inherit;animation:growx .6s ease}
+@keyframes growx{from{width:0}}
+.bar .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.75;border-radius:2px}
+.ring{position:relative;display:inline-grid;place-items:center}
+.ring svg{display:block}
+.ring-fill{animation:ringin .8s ease}
+@keyframes ringin{from{stroke-dasharray:0 100}}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14%}
+.ring-center b{font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.ring-center span{font-size:12px;color:var(--muted)}
+
+/* ---------- Stats ---------- */
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--card-in);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{font-size:20px;letter-spacing:-.02em}
+
+/* ---------- Dashboard parts ---------- */
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.qa{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--border);text-align:left;font-weight:600;transition:border-color .2s,transform .15s,background .2s}
+.qa:hover{border-color:rgba(139,92,246,.6);background:#2D2450;transform:translateY(-1px)}
+.qa .ti{width:36px;height:36px}
+.qa small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.ring-card{display:flex;flex-direction:column;align-items:center;gap:18px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.tri .stat{text-align:center}
+.srow{padding:13px 0;border-bottom:1px solid var(--border)}
+.srow:first-child{padding-top:0}
+.srow:last-child{border:0;padding-bottom:0}
+.srow-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.srow-name{font-weight:600;display:flex;align-items:center;gap:10px;min-width:0}
+.srow-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow-foot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.cols{display:flex;gap:14px;align-items:flex-end;justify-content:space-around;padding-top:6px}
+.col{flex:1;min-width:0;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.col-val{font-size:12.5px;font-weight:600}
+.col-track{position:relative;width:100%;max-width:56px;height:var(--h,200px);background:var(--track);border-radius:10px;overflow:visible}
+.col-fill{position:absolute;left:0;right:0;bottom:0;border-radius:10px;animation:growy .6s ease}
+@keyframes growy{from{height:0!important}}
+.col-target{position:absolute;left:-6px;right:-6px;height:0;border-top:2px dashed var(--text);opacity:.8}
+.col-label{font-size:12px;color:var(--muted);text-align:center;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:16px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dash{width:16px;height:0;border-top:2px dashed var(--text);border-radius:0;vertical-align:3px}
+.warn-item{display:flex;gap:12px;padding:14px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.07);border-radius:12px}
+.warn-item+.warn-item{margin-top:10px}
+.warn-item .ti{background:rgba(239,68,68,.16);color:#F87171}
+.warn-item b{display:block}
+.warn-item p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.ok-box{display:flex;gap:12px;padding:14px;border:1px solid rgba(34,197,94,.3);background:rgba(34,197,94,.07);border-radius:12px;align-items:center}
+.empty{text-align:center;padding:44px 20px;border:1px dashed rgba(196,181,253,.3);border-radius:16px;background:rgba(40,32,68,.5)}
+.empty .ti{width:52px;height:52px;border-radius:16px;margin:0 auto 14px}
+.empty .ti svg{width:24px;height:24px}
+.empty h3{font-size:17px;margin-bottom:6px}
+.empty p{color:var(--muted);max-width:380px;margin:0 auto 16px}
+
+/* ---------- Hub ---------- */
+.rec-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rec-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border-radius:14px;border:1px solid;transition:transform .15s,background .2s}
+.rec-btn:hover{transform:translateY(-2px)}
+.rec-btn:active{transform:scale(.97)}
+.rec-btn svg{width:22px;height:22px}
+.rec-btn b{font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.rec-btn small{font-size:11px;opacity:.8;text-align:center;line-height:1.3}
+.rec-btn.present{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5);color:#4ADE80}
+.rec-btn.present:hover{background:rgba(34,197,94,.2)}
+.rec-btn.absent{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.5);color:#F87171}
+.rec-btn.absent:hover{background:rgba(239,68,68,.2)}
+.rec-btn.cancelled{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.5);color:#FBBF24}
+.rec-btn.cancelled:hover{background:rgba(245,158,11,.2)}
+.rec-note{font-size:12.5px;color:var(--muted);margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--card-in)}
+.confirm{margin-top:16px;padding:16px;border-radius:14px;border:1px solid var(--border);background:var(--card-in)}
+.confirm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.confirm-head b{display:flex;align-items:center;gap:8px}
+.delta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.delta-row div{padding:8px 10px;border-radius:10px;background:rgba(196,181,253,.06);font-size:12px;color:var(--muted)}
+.delta-row b{display:block;font-size:14px;color:var(--text)}
+.delta-row .chg b{color:var(--secondary)}
+.result{margin-top:16px;padding:18px;border-radius:14px;border:1px solid;animation:pagein .3s ease}
+.result.success{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.4)}
+.result.warning{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.4)}
+.result.danger{background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.4)}
+.result.muted{background:rgba(167,162,189,.08);border-color:var(--border)}
+.result-top{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.result-big{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.result.success .result-big{color:#4ADE80}.result.warning .result-big{color:#FBBF24}.result.danger .result-big{color:#F87171}
+.result-unit{font-weight:600;color:var(--muted)}
+.result p{font-size:14px}
+.result .detail{font-size:12.5px;color:var(--muted);margin-top:8px}
+.subj-info{margin-top:16px}
+.hub-select{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+
+/* ---------- Simulator ---------- */
+.scn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.scn{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--card-in);text-align:left;transition:all .2s}
+.scn:hover{border-color:rgba(196,181,253,.35)}
+.scn.on{border-color:var(--primary);background:rgba(139,92,246,.17);box-shadow:0 0 0 3px rgba(139,92,246,.14)}
+.scn svg{color:var(--secondary)}
+.scn b{font-size:13.5px}
+.scn small{color:var(--muted);font-size:12px;line-height:1.35}
+.sim-inputs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.verdict{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid;margin-bottom:16px}
+.verdict.success{background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.4)}
+.verdict.warning{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.4)}
+.verdict.danger{background:rgba(239,68,68,.09);border-color:rgba(239,68,68,.4)}
+.verdict.muted{background:rgba(167,162,189,.08);border-color:var(--border)}
+.sim-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:22px}
+.ba{display:flex;justify-content:center;gap:48px;padding:10px 0}
+.ba .col{max-width:130px}
+.ba .col-track{max-width:84px;height:210px}
+.ba .col-val{font-size:15px}
+.ba .col-label{font-size:13px;color:var(--text);font-weight:500}
+
+/* ---------- Table / reports ---------- */
+.tbl-wrap{overflow-x:auto;margin:0 -6px;padding:0 6px}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:14px 12px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border:0}
+td.name{font-weight:600}
+.donut-wrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap;justify-content:center}
+.donut-legend{display:flex;flex-direction:column;gap:12px}
+.donut-legend div{display:flex;align-items:center;gap:10px}
+.donut-legend i{width:12px;height:12px;border-radius:4px}
+.donut-legend b{display:block;font-size:17px}
+.donut-legend span{font-size:12.5px;color:var(--muted)}
+.hb{margin-bottom:16px}
+.hb:last-child{margin-bottom:0}
+.hb-top{display:flex;justify-content:space-between;margin-bottom:7px;gap:10px}
+.hb-name{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.low-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.07);border-radius:12px;flex-wrap:wrap}
+.low-item+.low-item{margin-top:10px}
+.low-item .grow{flex:1;min-width:180px}
+.low-item .grow b{display:block}
+.low-item .grow span{font-size:12.5px;color:var(--muted)}
+
+/* ---------- Holidays ---------- */
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:12px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);margin-bottom:18px}
+.callout svg{color:var(--secondary);margin-top:1px}
+.callout p{font-size:13.5px}
+.big-num{font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.crow:last-child{border:0;padding-bottom:0}
+.crow:first-child{padding-top:0}
+.crow .cn{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .cbar{flex:1;max-width:220px}
+.crow b{min-width:28px;text-align:right}
+
+/* ---------- Settings ---------- */
+.kv{display:grid;grid-template-columns:140px 1fr;gap:10px 16px;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.themes{display:flex;gap:10px;flex-wrap:wrap}
+.theme{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card-in);font-weight:500;font-size:13px}
+.theme.on{border-color:var(--primary);background:rgba(139,92,246,.17)}
+.theme[disabled]{opacity:.5;cursor:not-allowed}
+.theme i{width:16px;height:16px;border-radius:50%;display:block}
+.theme small{color:var(--muted);font-weight:400}
+
+/* ---------- Kbd ---------- */
+kbd{background:var(--card-in);padding:3px 7px;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--border);color:var(--text)}
+
+/* ---------- Quick mode / shortcuts modal ---------- */
+.qm-info{flex:1;min-width:120px}
+.qm-info b{display:block;font-weight:600}
+.qm-info span{font-size:12px;color:var(--muted)}
+.qm-row{background:var(--card-in);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qm-btns{display:flex;gap:6px;flex-wrap:wrap}
+.qm-btns button{font-size:12px;padding:6px 10px;border-radius:8px;font-weight:600;border:1px solid;cursor:pointer;transition:transform .1s}
+.qm-btns button:active{transform:scale(.95)}
+.qm-btns .qm-p{background:rgba(34,197,94,.15);color:#4ADE80;border-color:rgba(34,197,94,.5)}
+.qm-btns .qm-a{background:rgba(239,68,68,.15);color:#F87171;border-color:rgba(239,68,68,.5)}
+.qm-btns .qm-c{background:rgba(245,158,11,.15);color:#FBBF24;border-color:rgba(245,158,11,.5)}
+
+/* ---------- Toasts ---------- */
+.toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:100;max-width:calc(100vw - 40px)}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:13px 16px;border-radius:12px;background:#322857;border:1px solid var(--border);box-shadow:0 12px 32px rgba(8,6,24,.5);animation:toastin .25s ease;max-width:380px}
+.toast.success svg{color:var(--success)}.toast.warning svg{color:var(--warning)}.toast.danger svg{color:var(--danger)}
+.toast.out{opacity:0;transform:translateY(8px);transition:all .25s}
+@keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .g-4{grid-template-columns:repeat(2,1fr)}
+  .g-1-2,.g-2-1{grid-template-columns:1fr}
+  .quick{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:1000px){ .g-2{grid-template-columns:1fr} }
+@media (max-width:860px){
+  .menu-btn{display:grid}
+  .brand{width:auto}
+  .sidebar{transform:translateX(-100%);width:268px;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .scrim{opacity:1;pointer-events:auto}
+  .main{margin-left:0;padding:84px 16px 40px}
+  .welcome span{display:none}
+  .sem-pill{display:none}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .form-grid .span2{grid-column:span 2}
+}
+@media (max-width:560px){
+  .topbar{padding:0 14px;gap:10px}
+  .welcome{display:none}
+  h1{font-size:22px}
+  .g-4{gap:12px}
+  .sum{padding:16px}
+  .sum-val{font-size:28px}
+  .sum-sub{min-height:0}
+  .card{padding:18px}
+  .quick{grid-template-columns:1fr}
+  .rec-row{grid-template-columns:1fr}
+  .rec-btn{flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 16px}
+  .rec-btn small{text-align:left}
+  .scn-row{grid-template-columns:1fr}
+  .sim-inputs{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .span2{grid-column:auto}
+  .kv{grid-template-columns:1fr;gap:2px 0}
+  .kv dd{margin-bottom:10px}
+  .ba{gap:28px}
+  .toasts{left:14px;right:14px;bottom:14px}
+  .toast{max-width:none}
+}
+@media (max-width:380px){ .g-4{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Open navigation"><i data-lucide="menu"></i></button>
+  <div class="brand" id="brandBtn" role="button" tabindex="0" aria-label="Go to dashboard">
+    <span class="logo-mark"><i data-lucide="calendar-check"></i></span>
+    <span class="brand-name">BunkMate</span>
+  </div>
+  <div class="welcome"><b id="welcomeMsg">Welcome back</b><span>Attend Smart. Bunk Safe.</span></div>
+  <div class="top-right">
+    <div class="sem-pill"><i data-lucide="graduation-cap"></i><span id="semLabel">Semester</span></div>
+    <button class="avatar" id="avatarBtn" aria-label="Open settings"><i data-lucide="user"></i></button>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="nav-label">Menu</div>
+  <button class="nav-item" data-nav="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+  <button class="nav-item" data-nav="hub"><i data-lucide="clipboard-check"></i>Attendance Hub</button>
+  <button class="nav-item" data-nav="simulator"><i data-lucide="flask-conical"></i>Future Simulator</button>
+  <button class="nav-item" data-nav="reports"><i data-lucide="bar-chart-3"></i>Reports &amp; Analytics</button>
+  <button class="nav-item" data-nav="cancelled"><i data-lucide="calendar-off"></i>Holidays &amp; Cancelled</button>
+  <button class="nav-item" data-nav="settings"><i data-lucide="settings"></i>Settings</button>
+  <div class="side-foot"><b>Attend Smart. Bunk Safe.</b><span>BunkMate v1.0.0</span></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="main"><main class="content">
+
+<!-- ================= DASHBOARD ================= -->
+<section class="page" id="page-dashboard">
+  <div class="page-head"><h1>Dashboard</h1><p>Your attendance situation at a glance.</p></div>
+  <div id="dashBody"></div>
+</section>
+
+<!-- ================= ATTENDANCE HUB ================= -->
+<section class="page" id="page-hub">
+  <div class="page-head"><h1>Attendance Hub</h1><p>Record classes and run every calculator in one place.</p></div>
+  <div class="stack">
+
+    <div class="card" id="card-subject">
+      <div class="card-head">
+        <div class="card-title"><span class="ti"><i data-lucide="book-open"></i></span>Subject</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="quickModeBtn" type="button"><i data-lucide="zap"></i><span>Quick mode</span></button>
+        <button class="btn ghost sm" id="manageToggle" type="button"><i data-lucide="pencil"></i><span>Add / edit subjects</span></button>
+      </div>
+    </div>
+      <div id="hubEmpty" hidden></div>
+      <div id="subjectPanel">
+        <label class="field" style="margin-bottom:0"><span>Select subject</span><select class="subj-select" aria-label="Select subject"></select></label>
+        <div class="statgrid subj-info" id="subjectInfo"></div>
+      </div>
+    </div>
+
+    <div class="card" id="card-manage" hidden>
+      <div class="card-title"><span class="ti"><i data-lucide="pencil"></i></span><span id="manageTitle">Edit subject</span></div>
+      <form id="manageForm" novalidate>
+        <div class="form-grid">
+          <label class="field span2"><span>Subject name</span><input id="mName" maxlength="40" autocomplete="off" placeholder="e.g. Data Structures"></label>
+          <label class="field"><span>Required attendance (%)</span><input id="mTarget" inputmode="decimal" autocomplete="off" placeholder="75"></label>
+          <label class="field"><span>Classes attended</span><input id="mAtt" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+          <label class="field"><span>Classes conducted</span><input id="mCon" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+          <label class="field"><span>Classes cancelled</span><input id="mCan" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+        </div>
+        <p class="form-err" id="mErr" role="alert" hidden></p>
+        <div class="row-actions">
+          <button class="btn primary" type="submit" id="mSave"><i data-lucide="save"></i><span>Save changes</span></button>
+          <button class="btn ghost" type="button" id="mNew"><i data-lucide="plus"></i>New subject</button>
+          <button class="btn danger-ghost" type="button" id="mDelete"><i data-lucide="trash-2"></i>Delete</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="hubBody" class="stack">
+      <div class="grid g-2">
+        <div class="card" id="card-record">
+          <div class="card-title"><span class="ti"><i data-lucide="mouse-pointer-click"></i></span>Record attendance</div>
+          <div class="rec-row">
+            <button class="rec-btn present" data-rec="present" type="button"><i data-lucide="check"></i><b>Present</b><small>+1 attended<br>+1 conducted</small></button>
+            <button class="rec-btn absent" data-rec="absent" type="button"><i data-lucide="x"></i><b>Absent</b><small>+1 conducted<br>only</small></button>
+            <button class="rec-btn cancelled" data-rec="cancelled" type="button"><i data-lucide="ban"></i><b>Cancelled</b><small>+1 cancelled<br>only</small></button>
+          </div>
+          <p class="rec-note">Cancelled classes are tracked separately and never change your attendance percentage.</p>
+          <div id="recordResult" hidden></div>
+        </div>
+
+        <div class="card" id="card-current">
+          <div class="card-title"><span class="ti"><i data-lucide="gauge"></i></span>Current attendance</div>
+          <div id="currentCalc"></div>
+        </div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card" id="card-bunk">
+          <div class="card-title"><span class="ti success"><i data-lucide="shield-check"></i></span>Safe bunk calculator</div>
+          <form id="bunkForm" novalidate>
+            <label class="field"><span>Subject</span><select class="subj-select" aria-label="Subject for safe bunk calculator"></select></label>
+            <label class="field"><span>Required attendance target (%)</span><input id="bunkTarget" inputmode="decimal" autocomplete="off" placeholder="75"></label>
+            <p class="form-err" id="bunkErr" role="alert" hidden></p>
+            <button class="btn primary block" type="submit"><i data-lucide="calculator"></i>Calculate safe bunks</button>
+          </form>
+          <div id="bunkResult" hidden></div>
+        </div>
+
+        <div class="card" id="card-recovery">
+          <div class="card-title"><span class="ti warning"><i data-lucide="trending-up"></i></span>Recovery calculator</div>
+          <form id="recoverForm" novalidate>
+            <label class="field"><span>Subject</span><select class="subj-select" aria-label="Subject for recovery calculator"></select></label>
+            <div class="field" style="margin-bottom:0"><span>Target attendance</span></div>
+            <div class="chips" id="recChips" style="margin-top:6px">
+              <button type="button" class="chip" data-t="75">75%</button>
+              <button type="button" class="chip" data-t="80">80%</button>
+              <button type="button" class="chip" data-t="85">85%</button>
+              <button type="button" class="chip" data-t="90">90%</button>
+              <button type="button" class="chip" data-t="custom">Custom</button>
+            </div>
+            <label class="field" id="recCustomWrap" hidden><span>Custom target (%)</span><input id="recCustom" inputmode="decimal" autocomplete="off" placeholder="e.g. 82.5"></label>
+            <p class="form-err" id="recErr" role="alert" hidden></p>
+            <button class="btn primary block" type="submit"><i data-lucide="calculator"></i>Calculate recovery</button>
+          </form>
+          <div id="recoverResult" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FUTURE SIMULATOR ================= -->
+<section class="page" id="page-simulator">
+  <div class="page-head"><h1>Future Simulator</h1><p>Test what-if scenarios and see your predicted attendance before you decide.</p></div>
+  <div id="simEmpty" hidden></div>
+  <div id="simBody" class="grid g-1-2" style="align-items:start">
+    <div class="card">
+      <div class="card-title"><span class="ti"><i data-lucide="sliders-horizontal"></i></span>Scenario</div>
+      <label class="field"><span>Subject</span><select class="subj-select" aria-label="Subject for simulation"></select></label>
+      <div class="scn-row" id="scnRow" style="grid-template-columns:1fr;margin-bottom:14px">
+        <button class="scn" data-mode="attend" type="button"><i data-lucide="check-circle-2"></i><b>Attend N classes</b><small>Only attend upcoming classes.</small></button>
+        <button class="scn" data-mode="miss" type="button"><i data-lucide="circle-x"></i><b>Miss M classes</b><small>Only skip upcoming classes.</small></button>
+        <button class="scn" data-mode="both" type="button"><i data-lucide="split"></i><b>Attend N and miss M</b><small>A mix of both.</small></button>
+      </div>
+      <div class="sim-inputs">
+        <label class="field"><span>Classes you will attend (N)</span><input id="simAttend" inputmode="numeric" autocomplete="off" value="5"></label>
+        <label class="field"><span>Classes you might miss (M)</span><input id="simMiss" inputmode="numeric" autocomplete="off" value="0"></label>
+      </div>
+      <p class="form-err" id="simErr" role="alert" hidden></p>
+      <button class="btn ghost block" id="simReset" type="button"><i data-lucide="rotate-ccw"></i>Reset</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ti"><i data-lucide="line-chart"></i></span>Prediction</div>
+      <div id="simResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REPORTS ================= -->
+<section class="page" id="page-reports">
+  <div class="page-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div><h1>Reports &amp; Analytics</h1><p>A clear breakdown of your attendance across every subject.</p></div>
+    <button class="btn ghost" id="exportCsvBtn" type="button"><i data-lucide="download"></i>Export CSV</button>
+  </div>
+  <div id="reportBody"></div>
+</section>
+
+<!-- ================= HOLIDAYS & CANCELLED ================= -->
+<section class="page" id="page-cancelled">
+  <div class="page-head"><h1>Holidays &amp; Cancelled</h1><p>Log classes that did not happen.</p></div>
+  <div class="callout"><i data-lucide="info"></i><p><b>Cancelled classes don't count.</b> They never increase attended or conducted classes, so they can never change your attendance percentage.</p></div>
+  <div id="canEmpty" hidden></div>
+  <div id="canBody" class="grid g-2" style="align-items:start">
+    <div class="card">
+      <div class="card-title"><span class="ti warning"><i data-lucide="calendar-plus"></i></span>Add cancelled classes</div>
+      <form id="canForm" novalidate>
+        <label class="field"><span>Subject</span><select class="subj-select" aria-label="Subject for cancelled classes"></select></label>
+        <label class="field"><span>Number of cancelled classes</span><input id="canCount" inputmode="numeric" autocomplete="off" value="1"></label>
+        <p class="form-err" id="canErr" role="alert" hidden></p>
+        <button class="btn primary block" type="submit"><i data-lucide="plus"></i>Add cancelled classes</button>
+      </form>
+      <p class="small muted" style="margin-top:14px">Added one by mistake? Correct the count under Attendance Hub → Add / edit subjects.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><span class="ti"><i data-lucide="list"></i></span>Cancelled summary</div></div>
+      <div id="canSummary"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="page" id="page-settings">
+  <div class="page-head"><h1>Settings</h1><p>Preferences and information about BunkMate.</p></div>
+  <div class="grid g-2" style="align-items:start">
+    <div class="stack">
+      <div class="card">
+        <div class="card-title"><span class="ti"><i data-lucide="user"></i></span>Profile &amp; semester</div>
+        <label class="field"><span>Your name</span><input id="setName" maxlength="30" autocomplete="off"></label>
+        <label class="field" style="margin-bottom:14px"><span>Semester label</span><input id="setSem" maxlength="40" autocomplete="off"></label>
+        <button class="btn danger-ghost block" id="logoutBtn" type="button"><i data-lucide="log-out"></i>Log out</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ti"><i data-lucide="target"></i></span>Attendance target preference</div>
+        <p class="small muted" style="margin-bottom:12px">Used as the default target for new subjects and as the benchmark for your overall attendance.</p>
+        <div class="chips" id="setChips">
+          <button type="button" class="chip" data-t="70">70%</button>
+          <button type="button" class="chip" data-t="75">75%</button>
+          <button type="button" class="chip" data-t="80">80%</button>
+          <button type="button" class="chip" data-t="85">85%</button>
+          <button type="button" class="chip" data-t="90">90%</button>
+        </div>
+        <label class="field" style="margin-bottom:0"><span>Default target (%)</span><input id="setTarget" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ti"><i data-lucide="palette"></i></span>Theme</div>
+        <div class="themes">
+          <button class="theme on" type="button" data-theme="royal"><i style="background:#8B5CF6"></i>Royal Purple</button>
+          <button class="theme" type="button" data-theme="midnight"><i style="background:#3B82F6"></i>Midnight</button>
+          <button class="theme" type="button" data-theme="light"><i style="background:#F8FAFC;border:1px solid #94A3B8"></i>Light</button>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-title"><span class="ti"><i data-lucide="database"></i></span>Data storage</div>
+        <p style="margin-bottom:10px">Everything is stored <b>only on this device</b>, in your browser's local storage. There are no accounts and nothing is sent to a server.</p>
+        <p class="small muted" style="margin-bottom:16px">Clearing your browser data, or using a private window, will erase your records.</p>
+        <p class="form-err" id="storageWarn" hidden><i data-lucide="triangle-alert"></i><span>Browser storage is unavailable here, so changes will be lost when you close this tab.</span></p>
+        <div class="row-actions">
+          <button class="btn primary" id="saveData" type="button"><i data-lucide="save"></i>Save data</button>
+          <button class="btn danger-ghost" id="resetData" type="button"><i data-lucide="rotate-ccw"></i>Reset to sample data</button>
+          <button class="btn danger-ghost" id="clearAllData" type="button"><i data-lucide="trash-2"></i>Clear all subjects</button>
+        </div>
+        <p class="small muted" style="margin-top:12px">Attendance changes save automatically. This button also saves the profile and target fields on this page.</p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ti"><i data-lucide="info"></i></span>About BunkMate</div>
+        <dl class="kv">
+          <dt>Application</dt><dd>BunkMate – Attendance &amp; Recovery Simulator</dd>
+          <dt>Tagline</dt><dd>Attend Smart. Bunk Safe.</dd>
+          <dt>Version</dt><dd>1.0.0</dd>
+          <dt>Shortcuts</dt><dd>Press <kbd>?</kbd> anywhere for keyboard shortcuts.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main></div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ---------- LOGIN GATE ---------- */
+(function () {
+  'use strict';
+  var USER_KEY = 'bunkmate.users';
+  var SESSION_KEY = 'bunkmate.session';
+
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USER_KEY)) || {}; } catch (e) { return {}; } }
+  function saveUsers(u) { localStorage.setItem(USER_KEY, JSON.stringify(u)); }
+
+  function showLogin(done) {
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:#17152D;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif;';
+    ov.innerHTML =
+      '<div style="background:#282044;border:1px solid rgba(196,181,253,.14);border-radius:16px;padding:32px;max-width:420px;width:100%;color:#F8FAFC;">' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">' +
+          '<div style="width:36px;height:36px;border-radius:10px;background:#8B5CF6;display:grid;place-items:center;font-weight:700;color:#fff;">B</div>' +
+          '<h1 style="font-size:22px;margin:0;">BunkMate</h1>' +
+        '</div>' +
+        '<p style="color:#A7A2BD;margin:0 0 22px;font-size:13px;">Attend Smart. Bunk Safe.</p>' +
+        '<div style="display:flex;gap:8px;margin-bottom:20px;">' +
+          '<button id="tabL" style="flex:1;padding:10px;border-radius:10px;border:0;font-weight:600;cursor:pointer;font-family:inherit;">Login</button>' +
+          '<button id="tabR" style="flex:1;padding:10px;border-radius:10px;font-weight:600;cursor:pointer;font-family:inherit;">Register</button>' +
+        '</div>' +
+        '<input id="liU" placeholder="Username" style="width:100%;box-sizing:border-box;padding:11px 14px;background:#1F1A38;border:1px solid rgba(196,181,253,.14);border-radius:10px;color:#F8FAFC;margin-bottom:12px;font-family:inherit;font-size:14px;">' +
+        '<input id="liP" type="password" placeholder="Password" style="width:100%;box-sizing:border-box;padding:11px 14px;background:#1F1A38;border:1px solid rgba(196,181,253,.14);border-radius:10px;color:#F8FAFC;margin-bottom:14px;font-family:inherit;font-size:14px;">' +
+        '<div id="liE" style="color:#F87171;font-size:13px;margin-bottom:12px;min-height:18px;"></div>' +
+        '<button id="liS" style="width:100%;padding:12px;background:#8B5CF6;color:#fff;border:0;border-radius:10px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;"></button>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    var mode = 'login';
+    function setMode(m) {
+      mode = m;
+      var l = document.getElementById('tabL'), r = document.getElementById('tabR'), s = document.getElementById('liS');
+      l.style.background = m === 'login' ? '#8B5CF6' : 'transparent';
+      l.style.color = m === 'login' ? '#fff' : '#A7A2BD';
+      l.style.border = m === 'login' ? '0' : '1px solid rgba(196,181,253,.14)';
+      r.style.background = m === 'register' ? '#8B5CF6' : 'transparent';
+      r.style.color = m === 'register' ? '#fff' : '#A7A2BD';
+      r.style.border = m === 'register' ? '0' : '1px solid rgba(196,181,253,.14)';
+      s.textContent = m === 'login' ? 'Login' : 'Create Account';
+      document.getElementById('liE').textContent = '';
+    }
+    document.getElementById('tabL').onclick = function () { setMode('login'); };
+    document.getElementById('tabR').onclick = function () { setMode('register'); };
+
+    function submit() {
+      var u = document.getElementById('liU').value.trim();
+      var p = document.getElementById('liP').value;
+      var e = document.getElementById('liE');
+      if (u.length < 2) { e.textContent = 'Username must be at least 2 characters.'; return; }
+      if (p.length < 3) { e.textContent = 'Password must be at least 3 characters.'; return; }
+      var users = getUsers();
+      if (mode === 'register') {
+        if (users[u]) { e.textContent = 'Username already taken.'; return; }
+        users[u] = p; saveUsers(users);
+        sessionStorage.setItem(SESSION_KEY, u);
+        ov.remove(); done(u);
+      } else {
+        if (!users[u] || users[u] !== p) { e.textContent = 'Invalid username or password.'; return; }
+        sessionStorage.setItem(SESSION_KEY, u);
+        ov.remove(); done(u);
+      }
+    }
+    document.getElementById('liS').onclick = submit;
+    document.getElementById('liP').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submit(); });
+    setMode('login');
+  }
+
+  /* Check session IMMEDIATELY, before the app script runs */
+  var existingUser = sessionStorage.getItem(SESSION_KEY);
+  if (existingUser) {
+    window.__BUNKMATE_USER = existingUser;
+  } else {
+    showLogin(function () { location.reload(); });
+  }
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= THEME ======================= */
+const THEME_KEY='bunkmate.theme';
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem(THEME_KEY,t);}catch(e){}
+  $$('.theme[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===t));
+}
+/* ======================= CALCULATION CORE ======================= */
+/* CALC-START */
+const EPS=1e-9;
+const pct=(a,c)=>c>0?(a/c)*100:null;
+const meets=(a,c,t)=>100*a>=t*c-EPS;
+const safeBunks=(a,c,t)=>{const n=100*a-t*c;return n<0?0:Math.floor(n/t+EPS);};
+const recoveryNeeded=(a,c,t)=>{const n=t*c-100*a;if(n<=0)return 0;if(t>=100)return Infinity;return Math.ceil(n/(100-t)-EPS);};
+/* CALC-END */
+
+/* ======================= STATE & STORAGE ======================= */
+const KEY='bunkmate.v1.'+(window.__BUNKMATE_USER||'guest');
+const SAMPLE=[['Mathematics',34,40,75,2],['Physics',25,35,75,0],['Programming',38,42,80,0],['Chemistry',23,30,75,1],['English',22,25,75,0]];
+const uid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const defaults=()=>({
+  subjects:SAMPLE.map(([name,attended,conducted,target,cancelled])=>({id:uid(),name,attended,conducted,target,cancelled})),
+  settings:{name:'Student',semester:'Semester 1 · 2026–27',defaultTarget:75}
+});
+const isInt=v=>Number.isInteger(v)&&v>=0;
+function validData(d){
+  if(!d||!Array.isArray(d.subjects)||!d.settings) return false;
+  const st=d.settings;
+  if(typeof st.name!=='string'||typeof st.semester!=='string'||typeof st.defaultTarget!=='number') return false;
+  return d.subjects.every(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&isInt(s.attended)&&isInt(s.conducted)&&isInt(s.cancelled)&&s.attended<=s.conducted&&typeof s.target==='number'&&s.target>0&&s.target<=100);
+}
+let storageOK=true;
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(validData(d))return d;}}catch(e){storageOK=false;}
+  return defaults();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true;}catch(e){storageOK=false;return false;}
+}
+let state=load();
+const ui={selected:state.subjects[0]?state.subjects[0].id:null,page:'dashboard',manageOpen:false,manageMode:'edit',last:null,simMode:'attend',recT:'75',pendingFocus:null};
+
+/* ======================= HELPERS ======================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TONE={success:'var(--success)',warning:'var(--warning)',danger:'var(--danger)',muted:'var(--muted)'};
+const ICON={success:'check-circle-2',warning:'alert-circle',danger:'triangle-alert',muted:'info'};
+const fmtPct=(p,d=2)=>{
+  if(p===null||p===undefined) return '—';
+  let s=p.toFixed(d);
+  if(p<100&&Number(s)>=100) s=(100-Math.pow(10,-d)).toFixed(d);
+  return s+'%';
+};
+const fmtT=t=>(+Number(t).toFixed(2))+'%';
+const pl=(n,one,many)=>n+' '+(n===1?one:many);
+const NO_DATA='No classes recorded yet.';
+const sel=()=>state.subjects.find(s=>s.id===ui.selected)||null;
+const icon=n=>`<i data-lucide="${n}"></i>`;
+function refreshIcons(){ if(window.lucide&&lucide.createIcons) lucide.createIcons(); }
+
+function statusOf(s){
+  const p=pct(s.attended,s.conducted);
+  if(p===null) return {key:'none',label:'No classes yet',cls:'muted'};
+  if(!meets(s.attended,s.conducted,s.target)) return {key:'danger',label:'Below target',cls:'danger'};
+  if(p<s.target+5) return {key:'warning',label:'Borderline',cls:'warning'};
+  return {key:'safe',label:'On track',cls:'success'};
+}
+function totals(){
+  const a=state.subjects.reduce((n,s)=>n+s.attended,0);
+  const c=state.subjects.reduce((n,s)=>n+s.conducted,0);
+  const x=state.subjects.reduce((n,s)=>n+s.cancelled,0);
+  return {a,c,x,pct:pct(a,c)}; // total attended / total conducted, never an average of percentages
+}
+function overallTone(p){
+  const t=state.settings.defaultTarget;
+  if(p===null) return 'muted';
+  if(p<t) return 'danger';
+  return p<t+5?'warning':'success';
+}
+function badge(st){ return `<span class="badge ${st.cls}">${esc(st.label)}</span>`; }
+
+function toast(msg,type='success'){
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  el.innerHTML=`${icon(ICON[type]||'info')}<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el); refreshIcons();
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),260);},3400);
+}
+function showErr(el,msg){ el.innerHTML=`${icon('triangle-alert')}<span>${esc(msg)}</span>`; el.hidden=false; refreshIcons(); }
+function hideErr(el){ el.hidden=true; el.innerHTML=''; }
+
+/* strict parsers: reject negatives, decimals, blanks, junk */
+function parseCount(raw,label){
+  const v=String(raw).trim();
+  if(v==='') return {err:`${label} is required.`};
+  if(/^-/.test(v)) return {err:`${label} can't be negative.`};
+  if(!/^\d+$/.test(v)) return {err:`${label} must be a whole number (0, 1, 2…).`};
+  const n=Number(v);
+  if(n>100000) return {err:`${label} is too large.`};
+  return {v:n};
+}
+function parseTarget(raw,label='Target'){
+  const v=String(raw).trim();
+  if(v==='') return {err:`${label} is required.`};
+  if(/^-/.test(v)) return {err:`${label} can't be negative.`};
+  if(!/^\d+(\.\d+)?$/.test(v)) return {err:`${label} must be a number between 1 and 100.`};
+  const n=Number(v);
+  if(n<=0||n>100) return {err:`${label} must be between 1 and 100.`};
+  return {v:n};
+}
+
+/* ======================= REUSABLE VISUALS ======================= */
+function ring(p,size,stroke,tone,sub){
+  const r=(size-stroke)/2, c=size/2, v=p===null?0:Math.min(100,Math.max(0,p));
+  const center=p===null
+    ?`<span>${NO_DATA}</span>`
+    :`<b style="font-size:${Math.round(size*0.17)}px">${fmtPct(p)}</b><span>${sub}</span>`;
+  return `<div class="ring" style="width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${p===null?NO_DATA:fmtPct(p)}">
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="${stroke}"/>
+      ${v>0?`<circle class="ring-fill" cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:${TONE[tone]}" stroke-width="${stroke}" stroke-linecap="round" pathLength="100" stroke-dasharray="${v} 100" transform="rotate(-90 ${c} ${c})"/>`:''}
+    </svg><div class="ring-center">${center}</div></div>`;
+}
+function bar(p,target,tone){
+  return `<div class="bar" role="img" aria-label="${p===null?NO_DATA:fmtPct(p)}${target!=null?', required '+fmtT(target):''}"><div class="fill" style="width:${p===null?0:Math.min(100,p)}%;background:${TONE[tone]}"></div>${target!=null?`<span class="tick" style="left:${target}%"></span>`:''}</div>`;
+}
+function columns(items,h=200,cls=''){
+  return `<div class="cols ${cls}" style="--h:${h}px">`+items.map(i=>`
+    <div class="col"><div class="col-val" style="color:${TONE[i.tone]}">${i.pct===null?'—':fmtPct(i.pct,1)}</div>
+    <div class="col-track"><div class="col-fill" style="height:${i.pct===null?0:Math.min(100,i.pct)}%;background:${TONE[i.tone]}"></div>${i.target!=null?`<div class="col-target" style="bottom:${i.target}%" title="Required ${fmtT(i.target)}"></div>`:''}</div>
+    <div class="col-label" title="${esc(i.label)}">${esc(i.label)}</div></div>`).join('')+`</div>`;
+}
+function hBars(items){
+  return items.map(i=>`<div class="hb"><div class="hb-top"><span class="hb-name">${esc(i.label)}</span><b style="color:${TONE[i.tone]}">${fmtPct(i.pct)}</b></div>${bar(i.pct,i.target,i.tone)}</div>`).join('');
+}
+function emptyHTML(btn){
+  return `<div class="empty"><div class="ti">${icon('book-open')}</div><h3>No subjects yet</h3><p>Add your first subject to start tracking attendance, safe bunks and recovery.</p>${btn?`<button class="btn primary" data-open-manage type="button">${icon('plus')}Add your first subject</button>`:''}</div>`;
+}
+
+/* ======================= NAVIGATION ======================= */
+const PAGES=['dashboard','hub','simulator','reports','cancelled','settings'];
+function showPage(name){
+  if(!PAGES.includes(name)) name='dashboard';
+  ui.page=name;
+  $$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  $$('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.nav===name));
+  document.body.classList.remove('nav-open');
+  if(name==='settings') fillSettings();
+  window.scrollTo({top:0});
+  if(ui.pendingFocus){
+    const f=ui.pendingFocus; ui.pendingFocus=null;
+    setTimeout(()=>{const el=document.getElementById(f);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);
+  }
+}
+function goto(name,focus){
+  ui.pendingFocus=focus||null;
+  if(location.hash==='#'+name) showPage(name); else location.hash=name;
+}
+window.addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
+
+/* ======================= RENDER: TOP BAR ======================= */
+function renderTop(){
+  const n=state.settings.name.trim();
+  $('#welcomeMsg').textContent='Welcome back'+(n?', '+n:'');
+  $('#semLabel').textContent=state.settings.semester||'Semester';
+}
+
+/* ======================= RENDER: DASHBOARD ======================= */
+function renderDashboard(){
+  const el=$('#dashBody'), S=state.subjects;
+  if(!S.length){ el.innerHTML=emptyHTML(true); return; }
+  const T=totals(), tgt=state.settings.defaultTarget;
+  const rows=S.map(s=>({s,p:pct(s.attended,s.conducted),st:statusOf(s),b:s.conducted>0?safeBunks(s.attended,s.conducted,s.target):0}));
+  const below=rows.filter(r=>r.st.key==='danger');
+  const onTrack=rows.filter(r=>r.st.key==='safe').length, border=rows.filter(r=>r.st.key==='warning').length;
+  const bunkTotal=rows.reduce((n,r)=>n+r.b,'0'|0);
+  const withBunks=rows.filter(r=>r.b>0).length;
+  const oTone=overallTone(T.pct);
+  const seg=(n,tone)=>n>0?`<span class="f" style="flex:${n};background:${TONE[tone]}"></span>`:'';
+
+  const cards=`<div class="grid g-4">
+    <div class="card sum"><div class="sum-top"><span class="sum-label">Overall attendance</span><span class="ti ${oTone==='muted'?'':oTone}">${icon('percent')}</span></div>
+      <div class="sum-val" style="color:${TONE[oTone]}">${T.pct===null?'—':fmtPct(T.pct)}</div>
+      <div class="sum-sub">${T.pct===null?NO_DATA:`${T.a} of ${T.c} classes attended`}</div>
+      <div class="ind"><span class="f" style="flex:${T.pct||0};background:${TONE[oTone]}"></span><span style="flex:${100-(T.pct||0)}"></span></div></div>
+    <div class="card sum"><div class="sum-top"><span class="sum-label">Total subjects</span><span class="ti">${icon('book-open')}</span></div>
+      <div class="sum-val">${S.length}</div>
+      <div class="sum-sub">${onTrack} on track · ${border} borderline · ${below.length} below</div>
+      <div class="ind">${seg(onTrack,'success')}${seg(border,'warning')}${seg(below.length,'danger')}${rows.some(r=>r.st.key==='none')?seg(rows.filter(r=>r.st.key==='none').length,'muted'):''}</div></div>
+    <div class="card sum"><div class="sum-top"><span class="sum-label">Safe bunks available</span><span class="ti success">${icon('shield-check')}</span></div>
+      <div class="sum-val c-success">${bunkTotal}</div>
+      <div class="sum-sub">Across ${pl(withBunks,'subject','subjects')} that can spare a class</div>
+      <div class="ind"><span class="f" style="flex:${withBunks};background:var(--success)"></span><span style="flex:${S.length-withBunks}"></span></div></div>
+    <div class="card sum"><div class="sum-top"><span class="sum-label">Below required</span><span class="ti ${below.length?'danger':'success'}">${icon(below.length?'triangle-alert':'check-circle-2')}</span></div>
+      <div class="sum-val ${below.length?'c-danger':'c-success'}">${below.length}</div>
+      <div class="sum-sub">${below.length?'Subjects that need attention':'Every subject meets its target'}</div>
+      <div class="ind"><span class="f" style="flex:${below.length};background:var(--danger)"></span><span style="flex:${S.length-below.length}"></span></div></div>
+  </div>`;
+
+  const quick=`<div class="quick" style="margin:18px 0">
+    <button class="qa" data-go="hub" data-focus="card-record" type="button"><span class="ti success">${icon('clipboard-check')}</span><span>Record Attendance<small>Present, absent or cancelled</small></span></button>
+    <button class="qa" data-go="hub" data-focus="card-bunk" type="button"><span class="ti">${icon('shield-check')}</span><span>Calculate Safe Bunks<small>How many can you miss?</small></span></button>
+    <button class="qa" data-go="hub" data-focus="card-recovery" type="button"><span class="ti warning">${icon('trending-up')}</span><span>Calculate Recovery<small>Classes needed to catch up</small></span></button>
+    <button class="qa" data-go="simulator" type="button"><span class="ti">${icon('flask-conical')}</span><span>Open Simulator<small>Predict your future</small></span></button>
+  </div>`;
+
+  const diff=T.pct===null?null:T.pct-tgt;
+  const ringCard=`<div class="card ring-card"><div class="card-title" style="align-self:flex-start;margin:0"><span class="ti">${icon('pie-chart')}</span>Overall attendance</div>
+    ${ring(T.pct,188,15,oTone,'overall')}
+    <div class="tri"><div class="stat"><span>Attended</span><b>${T.a}</b></div><div class="stat"><span>Conducted</span><b>${T.c}</b></div><div class="stat"><span>Cancelled</span><b>${T.x}</b></div></div>
+    <p class="small muted" style="text-align:center">${diff===null?NO_DATA:`${Math.abs(diff).toFixed(2)} points ${diff>=0?'above':'below'} your ${fmtT(tgt)} target`}</p></div>`;
+
+  const subj=`<div class="card"><div class="card-head"><div class="card-title"><span class="ti">${icon('list-checks')}</span>Subject-wise attendance</div></div>
+    ${rows.map(r=>`<div class="srow"><div class="srow-top"><div class="srow-name"><span>${esc(r.s.name)}</span>${badge(r.st)}</div><b style="color:${TONE[r.st.cls]}">${fmtPct(r.p)}</b></div>
+      ${bar(r.p,r.s.target,r.st.cls)}
+      <div class="srow-foot"><span>Required ${fmtT(r.s.target)}</span><span>${r.p===null?NO_DATA:`${r.s.attended} / ${r.s.conducted} classes`}</span></div></div>`).join('')}</div>`;
+
+  const chart=`<div class="card"><div class="card-title"><span class="ti">${icon('bar-chart-3')}</span>Attendance overview</div>
+    ${columns(rows.map(r=>({label:r.s.name,pct:r.p,target:r.s.target,tone:r.st.cls})),200)}
+    <div class="legend"><span><i style="background:var(--success)"></i>On track</span><span><i style="background:var(--warning)"></i>Borderline</span><span><i style="background:var(--danger)"></i>Below target</span><span><i class="dash"></i>Required</span></div></div>`;
+
+  const attn=`<div class="card"><div class="card-title"><span class="ti ${below.length?'danger':'success'}">${icon(below.length?'triangle-alert':'check-circle-2')}</span>Attention required</div>
+    ${below.length?below.map(r=>{const need=recoveryNeeded(r.s.attended,r.s.conducted,r.s.target);return `<div class="warn-item"><span class="ti">${icon('triangle-alert')}</span><div><b>${esc(r.s.name)}</b><p><span class="c-danger" style="font-weight:600">${fmtPct(r.p)}</span> now · target ${fmtT(r.s.target)}</p><p>${isFinite(need)?`Attend the next ${pl(need,'class','classes')} to recover.`:'Target can no longer be reached.'}</p></div></div>`}).join('')
+    :`<div class="ok-box"><span class="ti success">${icon('check-circle-2')}</span><div><b>You're all clear</b><p class="small muted">Every subject is at or above its required attendance.</p></div></div>`}</div>`;
+
+  el.innerHTML=cards+quick+`<div class="grid g-1-2" style="margin-bottom:18px">${ringCard}${subj}</div><div class="grid g-2-1">${chart}${attn}</div>`;
+}
+
+/* ======================= RENDER: HUB ======================= */
+function ensureSelected(){
+  if(!state.subjects.find(s=>s.id===ui.selected)) ui.selected=state.subjects[0]?state.subjects[0].id:null;
+}
+function fillSelects(){
+  ensureSelected();
+  $$('select.subj-select').forEach(sl=>{
+    sl.innerHTML=state.subjects.map(s=>`<option value="${s.id}">${esc(s.name)} — ${fmtPct(pct(s.attended,s.conducted),1)==='—'?'no data':fmtPct(pct(s.attended,s.conducted),1)}</option>`).join('');
+    if(ui.selected) sl.value=ui.selected;
+  });
+}
+function renderHub(){
+  const has=state.subjects.length>0, s=sel();
+  $('#hubEmpty').hidden=has; $('#subjectPanel').hidden=!has; $('#hubBody').hidden=!has;
+  if(!has){ $('#hubEmpty').innerHTML=emptyHTML(false); ui.manageOpen=true; ui.manageMode='new'; }
+  $('#card-manage').hidden=!ui.manageOpen;
+  $('#manageToggle').querySelector('span').textContent=ui.manageOpen?'Hide editor':'Add / edit subjects';
+  if(!has||!s) return;
+  const p=pct(s.attended,s.conducted), st=statusOf(s);
+
+  $('#subjectInfo').innerHTML=`
+    <div class="stat"><span>Current attendance</span><b style="color:${TONE[st.cls]}">${fmtPct(p)}</b></div>
+    <div class="stat"><span>Required</span><b>${fmtT(s.target)}</b></div>
+    <div class="stat"><span>Classes attended</span><b>${s.attended}</b></div>
+    <div class="stat"><span>Classes conducted</span><b>${s.conducted}</b></div>
+    <div class="stat"><span>Cancelled</span><b>${s.cancelled}</b></div>`;
+
+  const gap=p===null?null:p-s.target;
+  $('#currentCalc').innerHTML=`
+    <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center">
+      ${ring(p,150,13,st.cls,'attendance')}
+      <div class="statgrid" style="flex:1;min-width:200px;grid-template-columns:1fr 1fr">
+        <div class="stat"><span>Attended</span><b>${s.attended}</b></div>
+        <div class="stat"><span>Conducted</span><b>${s.conducted}</b></div>
+        <div class="stat"><span>Required</span><b>${fmtT(s.target)}</b></div>
+        <div class="stat"><span>Status</span><b style="font-size:14px">${badge(st)}</b></div>
+      </div></div>
+    <div style="margin-top:20px">${bar(p,s.target,st.cls)}
+      <div class="srow-foot"><span>0%</span><span>${gap===null?NO_DATA:`${Math.abs(gap).toFixed(2)} points ${gap>=0?'above':'below'} target`}</span><span>100%</span></div></div>`;
+
+  renderRecordResult();
+}
+function renderRecordResult(){
+  const el=$('#recordResult'), l=ui.last;
+  if(!l||l.id!==ui.selected){ el.hidden=true; el.innerHTML=''; return; }
+  const s=sel(), b=l.before, a=l.after;
+  const names={present:'Present',absent:'Absent',cancelled:'Cancelled'};
+  const tone={present:'success',absent:'danger',cancelled:'warning'}[l.type];
+  const chg=(x,y)=>x!==y?'chg':'';
+  el.hidden=false;
+  el.innerHTML=`<div class="confirm"><div class="confirm-head"><b><span class="c-${tone}">${icon(ICON[tone])}</span>Recorded ${names[l.type]} · ${esc(s.name)}</b>
+    <button class="btn ghost sm" data-undo type="button">${icon('undo-2')}Undo</button></div>
+    <div>${l.type==='cancelled'
+      ?`Attendance is unchanged at <b>${fmtPct(pct(a.attended,a.conducted))}</b>. Cancelled classes don't count.`
+      :`Attendance <b>${fmtPct(pct(b.attended,b.conducted))}</b> → <b class="c-${tone}">${fmtPct(pct(a.attended,a.conducted))}</b>`}</div>
+    <div class="delta-row">
+      <div class="${chg(b.attended,a.attended)}">Attended<b>${b.attended} → ${a.attended}</b></div>
+      <div class="${chg(b.conducted,a.conducted)}">Conducted<b>${b.conducted} → ${a.conducted}</b></div>
+      <div class="${chg(b.cancelled,a.cancelled)}">Cancelled<b>${b.cancelled} → ${a.cancelled}</b></div></div></div>`;
+  refreshIcons();
+}
+
+function clearCalcResults(){
+  ['#bunkResult','#recoverResult'].forEach(id=>{const e=$(id);e.hidden=true;e.innerHTML='';});
+  hideErr($('#bunkErr')); hideErr($('#recErr'));
+}
+function syncTargets(){
+  const s=sel(); if(!s) return;
+  $('#bunkTarget').value=+s.target.toFixed(2);
+  setRecT([75,80,85,90].includes(s.target)?String(s.target):'custom');
+  if(![75,80,85,90].includes(s.target)) $('#recCustom').value=+s.target.toFixed(2);
+}
+function setRecT(t){
+  ui.recT=t;
+  $$('#recChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===t));
+  $('#recCustomWrap').hidden=t!=='custom';
+}
+
+/* record */
+function record(type){
+  const s=sel(); if(!s) return;
+  const before={attended:s.attended,conducted:s.conducted,cancelled:s.cancelled};
+  if(type==='present'){s.attended++;s.conducted++;}
+  else if(type==='absent'){s.conducted++;}
+  else {s.cancelled++;}   // cancelled never touches attended or conducted
+  save();
+  ui.last={id:s.id,type,before,after:{attended:s.attended,conducted:s.conducted,cancelled:s.cancelled}};
+  clearCalcResults(); render();
+  const p=pct(s.attended,s.conducted);
+  if(type==='present') toast(`Present recorded for ${s.name}. Now at ${fmtPct(p)}.`,'success');
+  else if(type==='absent'){
+    if(!meets(s.attended,s.conducted,s.target)) toast(`Absent recorded. ${s.name} is now below ${fmtT(s.target)} (${fmtPct(p)}).`,'danger');
+    else toast(`Absent recorded for ${s.name}. Now at ${fmtPct(p)}.`,'warning');
+  } else toast(`Cancelled class logged for ${s.name}. Attendance unchanged.`,'warning');
+}
+function undo(){
+  const l=ui.last, s=sel(); if(!l||!s||l.id!==s.id) return;
+  Object.assign(s,l.before); ui.last=null; save(); clearCalcResults(); render(); toast('Last entry undone.','success');
+}
+
+/* safe bunk */
+function runBunk(){
+  const s=sel(), err=$('#bunkErr'), out=$('#bunkResult');
+  if(!s) return;
+  hideErr(err); out.hidden=true;
+  const t=parseTarget($('#bunkTarget').value,'Target attendance');
+  if(t.err){ showErr(err,t.err); return; }
+  const T=t.v;
+  let cls,big,unit='',msg,detail='';
+  if(s.conducted===0){
+    cls='muted'; big='—'; msg=NO_DATA;
+  } else {
+    const p=pct(s.attended,s.conducted);
+    if(!meets(s.attended,s.conducted,T)){
+      cls='danger'; big='0'; unit='classes';
+      const r=recoveryNeeded(s.attended,s.conducted,T);
+      msg=`You're already below ${fmtT(T)} in ${esc(s.name)} (${fmtPct(p)}). You can't safely bunk any class right now.`;
+      detail=isFinite(r)?`Attend the next ${pl(r,'class','classes')} in a row to get back to ${fmtT(T)}.`:`A ${fmtT(T)} target can't be reached again after a missed class.`;
+    } else {
+      const n=safeBunks(s.attended,s.conducted,T);
+      if(n===0){
+        cls='warning'; big='0'; unit='classes';
+        msg=`You're at ${fmtPct(p)}, above ${fmtT(T)}, but there's no room to skip in ${esc(s.name)}.`;
+        detail=`Missing the next class would drop you to ${fmtPct(pct(s.attended,s.conducted+1))}.`;
+      } else {
+        cls='success'; big=String(n); unit=n===1?'class':'classes';
+        msg=`You can safely bunk ${n} more ${n===1?'class':'classes'} while maintaining at least ${fmtT(T)} attendance.`;
+        detail=`Missing all ${n} leaves you at ${fmtPct(pct(s.attended,s.conducted+n))}. One more would drop you to ${fmtPct(pct(s.attended,s.conducted+n+1))}.`;
+      }
+    }
+  }
+  out.className='result '+cls;
+  out.innerHTML=`<div class="result-top"><span class="result-big">${big}</span><span class="result-unit">${unit}</span></div><p>${msg}</p>${detail?`<p class="detail">${detail}</p>`:''}`;
+  out.hidden=false;
+}
+
+/* recovery */
+function runRecovery(){
+  const s=sel(), err=$('#recErr'), out=$('#recoverResult');
+  if(!s) return;
+  hideErr(err); out.hidden=true;
+  const raw=ui.recT==='custom'?$('#recCustom').value:ui.recT;
+  const t=parseTarget(raw,'Target attendance');
+  if(t.err){ showErr(err,t.err); return; }
+  const T=t.v;
+  let cls,big,unit='',msg,detail='';
+  if(s.conducted===0){ cls='muted'; big='—'; msg=NO_DATA; }
+  else if(meets(s.attended,s.conducted,T)){
+    cls='success'; big='0'; unit='classes';
+    msg=`No recovery needed. ${esc(s.name)} is already at ${fmtPct(pct(s.attended,s.conducted))}, which meets ${fmtT(T)}.`;
+  } else {
+    const r=recoveryNeeded(s.attended,s.conducted,T);
+    if(!isFinite(r)){
+      cls='danger'; big='—'; msg=`A ${fmtT(T)} target can't be reached again once a class has been missed.`;
+      detail='Pick a target below 100%.';
+    } else {
+      cls='warning'; big=String(r); unit=r===1?'class in a row':'classes in a row';
+      msg=`Attend the next ${pl(r,'class','classes')} in a row to reach at least ${fmtT(T)} in ${esc(s.name)}.`;
+      detail=`Attendance goes from ${fmtPct(pct(s.attended,s.conducted))} (${s.attended}/${s.conducted}) to ${fmtPct(pct(s.attended+r,s.conducted+r))} (${s.attended+r}/${s.conducted+r}). This assumes you attend every one of those classes.`;
+    }
+  }
+  out.className='result '+cls;
+  out.innerHTML=`<div class="result-top"><span class="result-big">${big}</span><span class="result-unit">${unit}</span></div><p>${msg}</p>${detail?`<p class="detail">${detail}</p>`:''}`;
+  out.hidden=false;
+}
+
+/* manage subjects */
+function fillManage(){
+  const isNew=ui.manageMode==='new'||!sel(), s=sel();
+  $('#manageTitle').textContent=isNew?'Add a new subject':'Edit '+s.name;
+  $('#mSave span').textContent=isNew?'Add subject':'Save changes';
+  $('#mDelete').hidden=isNew;
+  $('#mNew').hidden=isNew;
+  hideErr($('#mErr'));
+  if(isNew){
+    $('#mName').value=''; $('#mTarget').value=+state.settings.defaultTarget.toFixed(2);
+    $('#mAtt').value='0'; $('#mCon').value='0'; $('#mCan').value='0';
+  } else {
+    $('#mName').value=s.name; $('#mTarget').value=+s.target.toFixed(2);
+    $('#mAtt').value=s.attended; $('#mCon').value=s.conducted; $('#mCan').value=s.cancelled;
+  }
+}
+function openManage(mode){
+  ui.manageOpen=true; ui.manageMode=mode; renderHub(); fillManage(); refreshIcons();
+}
+function saveManage(){
+  const err=$('#mErr'); hideErr(err);
+  const name=$('#mName').value.trim().replace(/\s+/g,' ');
+  if(!name){ showErr(err,'Subject name is required.'); return; }
+  const isNew=ui.manageMode==='new'||!sel();
+  const dup=state.subjects.some(x=>x.name.toLowerCase()===name.toLowerCase()&&(isNew||x.id!==ui.selected));
+  if(dup){ showErr(err,'A subject with this name already exists.'); return; }
+  const t=parseTarget($('#mTarget').value,'Required attendance'); if(t.err){ showErr(err,t.err); return; }
+  const a=parseCount($('#mAtt').value,'Classes attended'); if(a.err){ showErr(err,a.err); return; }
+  const c=parseCount($('#mCon').value,'Classes conducted'); if(c.err){ showErr(err,c.err); return; }
+  const x=parseCount($('#mCan').value,'Classes cancelled'); if(x.err){ showErr(err,x.err); return; }
+  if(a.v>c.v){ showErr(err,"Attended classes can't be more than conducted classes."); return; }
+  if(isNew){
+    const ns={id:uid(),name,target:t.v,attended:a.v,conducted:c.v,cancelled:x.v};
+    state.subjects.push(ns); ui.selected=ns.id; ui.manageMode='edit';
+    toast(`${name} added.`,'success');
+  } else {
+    Object.assign(sel(),{name,target:t.v,attended:a.v,conducted:c.v,cancelled:x.v});
+    toast(`${name} updated.`,'success');
+  }
+  ui.last=null; save(); clearCalcResults(); render(); fillManage(); syncTargets(); refreshIcons();
+}
+function deleteSubject(){
+  const s=sel(); if(!s) return;
+  if(!confirm(`Delete "${s.name}" and all its records? This can't be undone.`)) return;
+  state.subjects=state.subjects.filter(x=>x.id!==s.id);
+  ui.selected=state.subjects[0]?state.subjects[0].id:null; ui.last=null;
+  ui.manageMode=state.subjects.length?'edit':'new';
+  save(); clearCalcResults(); render(); fillManage(); syncTargets();
+  toast(`${s.name} deleted.`,'warning');
+}
+
+/* ======================= RENDER: SIMULATOR ======================= */
+function renderSim(){
+  const has=state.subjects.length>0;
+  $('#simEmpty').hidden=has; $('#simBody').hidden=!has;
+  if(!has){ $('#simEmpty').innerHTML=emptyHTML(true); return; }
+  $$('#scnRow .scn').forEach(b=>b.classList.toggle('on',b.dataset.mode===ui.simMode));
+  $('#simAttend').disabled=ui.simMode==='miss';
+  $('#simMiss').disabled=ui.simMode==='attend';
+  runSim();
+}
+function runSim(){
+  const s=sel(); if(!s) return;
+  const err=$('#simErr'), out=$('#simResult'); hideErr(err);
+  let N=0,M=0;
+  if(ui.simMode!=='miss'){ const r=parseCount($('#simAttend').value,'Classes you will attend'); if(r.err){ showErr(err,r.err); out.innerHTML=`<div class="verdict muted">${icon('info')}<span>Fix the highlighted input to see a prediction.</span></div>`; refreshIcons(); return; } N=r.v; }
+  if(ui.simMode!=='attend'){ const r=parseCount($('#simMiss').value,'Classes you might miss'); if(r.err){ showErr(err,r.err); out.innerHTML=`<div class="verdict muted">${icon('info')}<span>Fix the highlighted input to see a prediction.</span></div>`; refreshIcons(); return; } M=r.v; }
+  const cur=pct(s.attended,s.conducted);
+  const pa=s.attended+N, pc=s.conducted+N+M, pp=pct(pa,pc);
+  const curTone=statusOf(s).cls;
+  const predTone=pp===null?'muted':!meets(pa,pc,s.target)?'danger':pp<s.target+5?'warning':'success';
+  const diff=(cur===null||pp===null)?null:pp-cur;
+  const unchanged=N===0&&M===0;
+  let verdict;
+  if(pp===null) verdict={tone:'muted',msg:NO_DATA};
+  else if(unchanged) verdict={tone:curTone,msg:`Change N or M to see how ${esc(s.name)} would move. You're currently at ${fmtPct(cur)}.`};
+  else verdict={tone:predTone,msg:`${esc(s.name)} would finish at <b>${fmtPct(pp)}</b>, ${meets(pa,pc,s.target)?'meeting':'below'} your ${fmtT(s.target)} target.`};
+  const dTxt=diff===null?'—':(diff>0?'+':diff<0?'−':'')+Math.abs(diff).toFixed(2)+' pts';
+  const dTone=diff===null||Math.abs(diff)<5e-3?'muted':diff>0?'success':'danger';
+  out.innerHTML=`<div class="verdict ${verdict.tone}"><span class="c-${verdict.tone}">${icon(ICON[verdict.tone])}</span><span>${verdict.msg}</span></div>
+    <div class="sim-stats">
+      <div class="stat"><span>Current attendance</span><b>${fmtPct(cur)}</b></div>
+      <div class="stat"><span>Predicted attendance</span><b style="color:${TONE[predTone]}">${fmtPct(pp)}</b></div>
+      <div class="stat"><span>Predicted attended</span><b>${pa}</b></div>
+      <div class="stat"><span>Predicted conducted</span><b>${pc}</b></div>
+      <div class="stat"><span>Difference</span><b style="color:${TONE[dTone]}">${dTxt}</b></div></div>
+    <div class="card-title" style="font-size:13px;color:var(--muted);margin-bottom:6px">Before vs after</div>
+    <div class="ba">${columns([{label:'Current',pct:cur,target:s.target,tone:curTone},{label:'Predicted',pct:pp,target:s.target,tone:predTone}],210)}</div>
+    <div class="legend" style="justify-content:center"><span><i class="dash"></i>Required ${fmtT(s.target)}</span></div>`;
+  refreshIcons();
+}
+
+/* ======================= RENDER: REPORTS ======================= */
+function renderReports(){
+  const el=$('#reportBody'), S=state.subjects;
+  if(!S.length){ el.innerHTML=emptyHTML(true); return; }
+  const T=totals(), oTone=overallTone(T.pct);
+  const rows=S.map(s=>({s,p:pct(s.attended,s.conducted),st:statusOf(s)}));
+  const low=rows.filter(r=>r.st.key==='danger');
+  const missed=T.c-T.a;
+  const dA=T.c?T.a/T.c*100:0, dM=T.c?missed/T.c*100:0;
+
+  const overall=`<div class="grid g-4" style="margin-bottom:18px">
+    <div class="card sum"><span class="sum-label">Overall percentage</span><div class="sum-val" style="color:${TONE[oTone]}">${fmtPct(T.pct)}</div><div class="sum-sub">${T.pct===null?NO_DATA:'Total attended ÷ total conducted'}</div></div>
+    <div class="card sum"><span class="sum-label">Total attended</span><div class="sum-val">${T.a}</div><div class="sum-sub">Classes you were present for</div></div>
+    <div class="card sum"><span class="sum-label">Total conducted</span><div class="sum-val">${T.c}</div><div class="sum-sub">Classes that took place</div></div>
+    <div class="card sum"><span class="sum-label">Total cancelled</span><div class="sum-val c-warning">${T.x}</div><div class="sum-sub">Not counted anywhere above</div></div></div>`;
+
+  const table=`<div class="card" style="margin-bottom:18px"><div class="card-title"><span class="ti">${icon('table')}</span>Subject-wise report</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Subject</th><th>Attendance</th><th>Required</th><th>Attended</th><th>Conducted</th><th>Cancelled</th><th>Status</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td class="name">${esc(r.s.name)}</td><td style="color:${TONE[r.st.cls]};font-weight:600">${fmtPct(r.p)}</td><td>${fmtT(r.s.target)}</td><td>${r.s.attended}</td><td>${r.s.conducted}</td><td>${r.s.cancelled}</td><td>${badge(r.st)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+
+  const lowCard=`<div class="card" style="margin-bottom:18px"><div class="card-title"><span class="ti ${low.length?'danger':'success'}">${icon(low.length?'triangle-alert':'check-circle-2')}</span>Low attendance report</div>
+    ${low.length?low.map(r=>{const need=recoveryNeeded(r.s.attended,r.s.conducted,r.s.target);return `<div class="low-item"><span class="ti danger">${icon('triangle-alert')}</span><div class="grow"><b>${esc(r.s.name)}</b><span>${r.s.attended} of ${r.s.conducted} classes · needs ${fmtT(r.s.target)}</span></div><div style="min-width:150px;flex:1">${bar(r.p,r.s.target,'danger')}</div><b class="c-danger">${fmtPct(r.p)}</b><span class="small muted">${isFinite(need)?`Attend next ${need} to recover`:'Cannot recover'}</span></div>`}).join('')
+    :`<div class="ok-box"><span class="ti success">${icon('check-circle-2')}</span><div><b>No subjects below target</b><p class="small muted">Great work. Everything is at or above its requirement.</p></div></div>`}</div>`;
+
+  const donut=`<div class="card"><div class="card-title"><span class="ti">${icon('pie-chart')}</span>Overall split</div>
+    <div class="donut-wrap"><div class="ring" style="width:190px;height:190px"><svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="Overall attendance ${fmtPct(T.pct)}">
+      <circle cx="95" cy="95" r="80" fill="none" style="stroke:var(--track)" stroke-width="22"/>
+      ${T.c?`<circle cx="95" cy="95" r="80" fill="none" style="stroke:var(--primary)" stroke-width="22" pathLength="100" stroke-dasharray="${dA} ${100-dA}" stroke-dashoffset="0" transform="rotate(-90 95 95)"/>`:''}
+      ${T.c&&missed>0?`<circle cx="95" cy="95" r="80" fill="none" style="stroke:var(--danger)" stroke-width="22" pathLength="100" stroke-dasharray="${dM} ${100-dM}" stroke-dashoffset="${-dA}" transform="rotate(-90 95 95)"/>`:''}
+      </svg><div class="ring-center">${T.pct===null?`<span>${NO_DATA}</span>`:`<b style="font-size:28px">${fmtPct(T.pct)}</b><span>overall</span>`}</div></div>
+      <div class="donut-legend"><div><i style="background:var(--primary)"></i><p><b>${T.a}</b><span>Classes attended</span></p></div><div><i style="background:var(--danger)"></i><p><b>${missed}</b><span>Classes missed</span></p></div></div></div></div>`;
+
+  const hb=`<div class="card"><div class="card-title"><span class="ti">${icon('bar-chart-horizontal')}</span>Subject comparison</div>
+    ${hBars(rows.map(r=>({label:r.s.name,pct:r.p===null?0:r.p,target:r.s.target,tone:r.st.cls})))}
+    <div class="legend"><span><i class="dash"></i>Required percentage</span></div></div>`;
+
+  el.innerHTML=overall+table+lowCard+`<div class="grid g-2">${donut}${hb}</div>`;
+}
+
+/* ======================= RENDER: CANCELLED ======================= */
+function renderCancelled(){
+  const has=state.subjects.length>0;
+  $('#canEmpty').hidden=has; $('#canBody').hidden=!has;
+  if(!has){ $('#canEmpty').innerHTML=emptyHTML(true); return; }
+  const total=state.subjects.reduce((n,s)=>n+s.cancelled,0);
+  const max=Math.max(1,...state.subjects.map(s=>s.cancelled));
+  $('#canSummary').innerHTML=`<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:18px"><span class="big-num c-warning">${total}</span><span class="muted">total cancelled ${total===1?'class':'classes'}</span></div>
+    ${total===0?`<p class="small muted" style="margin-bottom:14px">No cancelled classes logged yet.</p>`:''}
+    ${state.subjects.map(s=>`<div class="crow"><span class="cn">${esc(s.name)}</span><div class="cbar"><div class="bar"><div class="fill" style="width:${s.cancelled/max*100}%;background:var(--warning)"></div></div></div><b>${s.cancelled}</b></div>`).join('')}`;
+}
+function addCancelled(){
+  const s=sel(), err=$('#canErr'); hideErr(err);
+  const r=parseCount($('#canCount').value,'Number of cancelled classes');
+  if(r.err){ showErr(err,r.err); return; }
+  if(r.v<1){ showErr(err,'Enter at least 1 cancelled class.'); return; }
+  s.cancelled+=r.v; ui.last=null; save(); render();
+  $('#canCount').value='1';
+  toast(`${pl(r.v,'cancelled class','cancelled classes')} added to ${s.name}. Attendance unchanged.`,'warning');
+}
+
+/* ======================= SETTINGS ======================= */
+function fillSettings(){
+  $('#setName').value=state.settings.name;
+  $('#setSem').value=state.settings.semester;
+  $('#setTarget').value=+state.settings.defaultTarget.toFixed(2);
+  syncSetChips();
+  $('#storageWarn').hidden=storageOK; refreshIcons();
+}
+function syncSetChips(){
+  const v=$('#setTarget').value.trim();
+  $$('#setChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.t===v));
+}
+function saveAll(){
+  const t=parseTarget($('#setTarget').value,'Default target');
+  if(t.err){ toast(t.err,'danger'); return; }
+  state.settings.name=$('#setName').value.trim().slice(0,30);
+  state.settings.semester=$('#setSem').value.trim().slice(0,40);
+  state.settings.defaultTarget=t.v;
+  const ok=save(); render(); $('#storageWarn').hidden=storageOK;
+  toast(ok?'Data saved on this device.':'Could not save: browser storage is unavailable.',ok?'success':'danger');
+}
+
+/* ======================= MASTER RENDER ======================= */
+function render(){
+  ensureSelected();
+  renderTop(); renderDashboard(); fillSelects(); renderHub(); renderSim(); renderReports(); renderCancelled();
+  refreshIcons();
+}
+
+/* ======================= EVENTS ======================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-nav],[data-go]'); if(!t) return;
+  if(t.dataset.nav){ goto(t.dataset.nav); return; }
+  if(t.dataset.go){ goto(t.dataset.go,t.dataset.focus); return; }
+  if(t.dataset.rec){ record(t.dataset.rec); return; }
+  if(t.hasAttribute('data-undo')){ undo(); return; }
+  if(t.hasAttribute('data-open-manage')){ goto('hub','card-subject'); openManage('new'); return; }
+});
+$('#menuBtn').addEventListener('click',()=>document.body.classList.toggle('nav-open'));
+$('#brandBtn').addEventListener('click',()=>goto('dashboard'));
+$('#brandBtn').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); goto('dashboard'); }
+});
+$('#scrim').addEventListener('click',()=>document.body.classList.remove('nav-open'));
+$('#avatarBtn').addEventListener('click',()=>goto('settings'));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.body.classList.remove('nav-open'); });
+
+document.addEventListener('change',e=>{
+  if(e.target.matches('select.subj-select')){
+    ui.selected=e.target.value; ui.last=null; clearCalcResults(); render(); syncTargets();
+    if(ui.manageOpen&&ui.manageMode==='edit') fillManage();
+  }
+});
+
+$('#manageToggle').addEventListener('click',()=>{
+  if(ui.manageOpen){ ui.manageOpen=false; renderHub(); }
+  else openManage(state.subjects.length?'edit':'new');
+});
+$('#mNew').addEventListener('click',()=>{ ui.manageMode='new'; fillManage(); renderHub(); refreshIcons(); $('#mName').focus(); });
+$('#mDelete').addEventListener('click',deleteSubject);
+$('#manageForm').addEventListener('submit',e=>{e.preventDefault();saveManage();});
+
+$('#bunkForm').addEventListener('submit',e=>{e.preventDefault();runBunk();});
+$('#recoverForm').addEventListener('submit',e=>{e.preventDefault();runRecovery();});
+$('#recChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  setRecT(c.dataset.t); $('#recoverResult').hidden=true; hideErr($('#recErr'));
+  if(c.dataset.t==='custom') $('#recCustom').focus();
+});
+['#bunkTarget','#recCustom'].forEach(id=>$(id).addEventListener('input',()=>{ $('#bunkResult').hidden=true; $('#recoverResult').hidden=true; }));
+
+$('#scnRow').addEventListener('click',e=>{
+  const b=e.target.closest('.scn'); if(!b) return;
+  ui.simMode=b.dataset.mode; renderSim();
+});
+['#simAttend','#simMiss'].forEach(id=>$(id).addEventListener('input',runSim));
+$('#simReset').addEventListener('click',()=>{
+  ui.simMode='attend'; $('#simAttend').value='0'; $('#simMiss').value='0'; renderSim(); toast('Simulator reset.','success');
+});
+
+$('#canForm').addEventListener('submit',e=>{e.preventDefault();addCancelled();});
+
+$('#setChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  $('#setTarget').value=c.dataset.t; syncSetChips();
+});
+$('#setTarget').addEventListener('input',syncSetChips);
+$('#logoutBtn').addEventListener('click',()=>{
+  if(!confirm('Log out of BunkMate? Your data stays saved.')) return;
+  try{sessionStorage.removeItem('bunkmate.session');}catch(e){}
+  location.reload();
+});
+$('#resetData').addEventListener('click',()=>{
+  if(!confirm('Reset everything to the sample data? Your current records will be replaced.')) return;
+  state=defaults(); ui.selected=state.subjects[0].id; ui.last=null; ui.manageOpen=false; ui.manageMode='edit';
+  save(); clearCalcResults(); render(); syncTargets(); fillSettings();
+  toast('Sample data restored.','success');
+});
+
+/* ======================= INIT ======================= */
+render(); syncTargets();
+showPage(location.hash.slice(1)||'dashboard');
+refreshIcons();
+let th='royal'; try{ th=localStorage.getItem(THEME_KEY)||'royal'; }catch(e){}
+applyTheme(th);
+$$('.theme[data-theme]').forEach(btn=>{
+  btn.addEventListener('click',()=>{ applyTheme(btn.dataset.theme); toast('Theme switched to '+btn.textContent.trim()+'.','success'); });
+});
+/* ======================= FEATURE: CSV EXPORT ======================= */
+function exportCsv() {
+  if (!state.subjects.length) { toast('Nothing to export yet.', 'warning'); return; }
+  const T = totals();
+  const rows = [['Subject','Required %','Attended','Conducted','Cancelled','Attendance %','Status']];
+  state.subjects.forEach(s => {
+    const p = pct(s.attended, s.conducted);
+    rows.push([s.name, s.target, s.attended, s.conducted, s.cancelled,
+      p === null ? 'N/A' : p.toFixed(2), statusOf(s).label]);
+  });
+  rows.push(['TOTAL', '', T.a, T.c, T.x, T.pct === null ? 'N/A' : T.pct.toFixed(2), '']);
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bunkmate-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Report exported as CSV.', 'success');
+}
+$('#exportCsvBtn').addEventListener('click', exportCsv);
+$('#saveData').addEventListener('click', saveAll);
+
+/* ======================= FEATURE: QUICK ATTENDANCE MODE ======================= */
+function showQuickMode() {
+  if (!state.subjects.length) { toast('Add a subject first.', 'warning'); return; }
+  let m = document.getElementById('quickMode');
+  if (m) { m.remove(); return; }
+  m = document.createElement('div');
+  m.id = 'quickMode';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(8,6,24,.85);z-index:1000;overflow-y:auto;padding:20px;backdrop-filter:blur(4px)';
+  const rowHTML = s => {
+    const p = pct(s.attended, s.conducted);
+    return `<div class="qm-row" data-qm-row>
+      <div class="qm-info" data-qm-info><b>${esc(s.name)}</b><span>${s.attended}/${s.conducted} · ${p===null?'N/A':fmtPct(p)}</span></div>
+      <div class="qm-btns">
+        <button type="button" class="qm-p" data-qm="${s.id}|present">Present</button>
+        <button type="button" class="qm-a" data-qm="${s.id}|absent">Absent</button>
+        <button type="button" class="qm-c" data-qm="${s.id}|cancelled">Cancelled</button>
+      </div>
+    </div>`;
+  };
+  m.innerHTML = `<div style="max-width:660px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--shadow)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px">
+      <div><h2 style="font-size:18px;font-weight:700">Quick attendance</h2><p style="font-size:12.5px;color:var(--muted);margin-top:2px">Tap once per subject. Modal stays open — close when done.</p></div>
+      <button type="button" id="qmClose" style="width:32px;height:32px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:20px;line-height:1">×</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">${state.subjects.map(rowHTML).join('')}</div>
+    <button class="btn primary block" id="qmDone" type="button" style="margin-top:16px"><i data-lucide="check"></i>Done</button>
+  </div>`;
+  m.addEventListener('click', ev => {
+    if (ev.target === m || ev.target.id === 'qmClose' || ev.target.id === 'qmDone' || ev.target.closest('#qmDone')) { m.remove(); return; }
+    const btn = ev.target.closest('[data-qm]');
+    if (!btn) return;
+    const [id, type] = btn.dataset.qm.split('|');
+    const s = state.subjects.find(x => x.id === id);
+    if (!s) return;
+    if (type === 'present') { s.attended++; s.conducted++; }
+    else if (type === 'absent') { s.conducted++; }
+    else { s.cancelled++; }
+    save(); render();
+    ui.last = null;
+    const row = btn.closest('[data-qm-row]');
+    const info = row && row.querySelector('[data-qm-info]');
+    if (info) {
+      const p = pct(s.attended, s.conducted);
+      info.innerHTML = `<b>${esc(s.name)}</b><span>${s.attended}/${s.conducted} · ${p===null?'N/A':fmtPct(p)}</span>`;
+    }
+    toast(`${type === 'present' ? 'Present' : type === 'absent' ? 'Absent' : 'Cancelled'} · ${s.name}`, type === 'present' ? 'success' : 'warning');
+  });
+  document.body.appendChild(m);
+  refreshIcons();
+}
+$('#quickModeBtn').addEventListener('click', showQuickMode);
+
+/* ======================= FEATURE: CLEAR ALL DATA ======================= */
+$('#clearAllData').addEventListener('click', () => {
+  if (!state.subjects.length) { toast('Nothing to clear.', 'warning'); return; }
+  if (!confirm('Delete ALL subjects and records? This cannot be undone.')) return;
+  state.subjects = []; ui.selected = null; ui.last = null;
+  save(); clearCalcResults(); render(); syncTargets(); fillSettings();
+  toast('All subjects cleared.', 'warning');
+});
+
+/* ======================= FEATURE: KEYBOARD SHORTCUTS ======================= */
+function showShortcutsModal() {
+  if (document.getElementById('shortcutsModal')) return;
+  const keys = [
+    ['1','Dashboard'],['2','Attendance Hub'],['3','Future Simulator'],
+    ['4','Reports'],['5','Holidays & Cancelled'],['6','Settings'],
+    ['P','Mark Present (Hub)'],['A','Mark Absent (Hub)'],['C','Mark Cancelled (Hub)'],
+    ['B','Calculate safe bunks (Hub)'],['R','Calculate recovery (Hub)'],
+    ['Ctrl+S','Save'],['?','This help'],['Esc','Close / dismiss']
+  ];
+  const m = document.createElement('div');
+  m.id = 'shortcutsModal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(8,6,24,.75);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)';
+  m.innerHTML = `<div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;max-width:520px;width:100%;box-shadow:var(--shadow)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 style="font-size:18px;font-weight:700">Keyboard shortcuts</h2>
+      <button type="button" id="scClose" style="width:32px;height:32px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:20px;line-height:1">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:13.5px">
+      ${keys.map(([k,l]) => `<kbd>${esc(k)}</kbd><span>${esc(l)}</span>`).join('')}
+    </div>
+  </div>`;
+    m.addEventListener('click', ev => { if (ev.target === m || ev.target.id === 'scClose') m.remove(); });
+  document.body.appendChild(m);
+}
+
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.repeat) return;
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 's') { e.preventDefault(); save(); toast('Saved.','success'); } return; }
+  if (e.key === '?') { e.preventDefault(); showShortcutsModal(); return; }
+  if (e.key === 'Escape') { const x = document.getElementById('shortcutsModal'); if (x) x.remove(); return; }
+  if (e.key >= '1' && e.key <= '6') { goto(PAGES[+e.key - 1]); return; }
+  if (ui.page === 'hub') {
+    const k = e.key.toLowerCase();
+    if (k === 'p') { record('present'); return; }
+    if (k === 'a') { record('absent'); return; }
+    if (k === 'c') { record('cancelled'); return; }
+    if (k === 'b') { const f = $('#bunkForm'); if (f) f.requestSubmit(); return; }
+    if (k === 'r') { const f = $('#recoverForm'); if (f) f.requestSubmit(); return; }
+  }
+});
+
+if (!storageOK) toast('Browser storage is unavailable.', 'warning');
+})();
+</script>
+</body>
+</html>
