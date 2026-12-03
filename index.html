@@ -1509,5 +1509,386 @@ document.addEventListener('keydown', e => {
 if (!storageOK) toast('Browser storage is unavailable.', 'warning');
 })();
 </script>
+<script>
+  /* ============================================================
+   BUNKMATE UPGRADE PACK v2.0
+   Features: Attendance History, Trend Chart, Risk Predictor,
+             Goal Planner
+   ============================================================ */
+(function() {
+  'use strict';
+
+  // --- CONFIG ---
+  const STORAGE_KEY = 'bunkmate.v1.' + (window.__BUNKMATE_USER || 'guest');
+  const HISTORY_KEY = 'bunkmate.history.' + (window.__BUNKMATE_USER || 'guest');
+
+  // --- UTILITIES ---
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : { subjects: [], settings: {} };
+    } catch (e) {
+      return { subjects: [], settings: {} };
+    }
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistory(history) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    } catch (e) {
+      console.warn('BunkMate Upgrade: Could not save history.', e);
+    }
+  }
+
+  function pct(a, c) {
+    return c > 0 ? (a / c) * 100 : null;
+  }
+
+  // --- 1. ATTENDANCE HISTORY LOGGER ---
+  // Hook into the existing record buttons to log every action.
+  function hookHistoryLogging() {
+    // Use event delegation on the document body to catch clicks on any record button
+    document.body.addEventListener('click', function(e) {
+      const btn = e.target.closest('[data-rec]');
+      if (!btn) return;
+
+      const type = btn.getAttribute('data-rec'); // 'present', 'absent', or 'cancelled'
+      const state = loadState();
+      // Find the currently selected subject by checking the UI
+      // This is a heuristic: we look for the subject select that is visible
+      const subjectSelect = document.querySelector('.subj-select');
+      if (!subjectSelect) return;
+
+      const subjectId = subjectSelect.value;
+      const subject = state.subjects.find(s => s.id === subjectId);
+      if (!subject) return;
+
+      const history = loadHistory();
+      history.push({
+        timestamp: Date.now(),
+        type: type,
+        subjectName: subject.name,
+        attended: subject.attended,
+        conducted: subject.conducted,
+        cancelled: subject.cancelled,
+        percentage: pct(subject.attended, subject.conducted)
+      });
+      // Keep only the last 200 events to avoid bloat
+      if (history.length > 200) history.splice(0, history.length - 200);
+      saveHistory(history);
+    });
+  }
+
+  // --- 2. TREND CHART (Simple SVG Line Chart) ---
+  function injectTrendChart() {
+    // Add a new card to the Dashboard page
+    const dashboard = $('#page-dashboard');
+    if (!dashboard) return;
+
+    // Check if we already injected the chart
+    if ($('#bm-trend-card')) return;
+
+    const card = document.createElement('div');
+    card.id = 'bm-trend-card';
+    card.className = 'card';
+    card.style.marginTop = '18px';
+    card.innerHTML = `
+      <div class="card-title">
+        <span class="ti"><i data-lucide="line-chart"></i></span>
+        Attendance Trend
+      </div>
+      <div id="bm-trend-chart" style="width:100%; min-height:180px;"></div>
+      <p class="small muted" style="text-align:center; margin-top:8px;">
+        Shows your overall attendance % over the last 10 recorded actions.
+      </p>
+    `;
+    dashboard.appendChild(card);
+    if (window.lucide) lucide.createIcons();
+    renderTrendChart();
+  }
+
+  function renderTrendChart() {
+    const container = $('#bm-trend-chart');
+    if (!container) return;
+
+    const history = loadHistory();
+    // Take the last 10 events that have a valid percentage
+    const points = history
+      .filter(h => h.percentage !== null)
+      .slice(-10)
+      .map(h => ({ x: h.timestamp, y: h.percentage }));
+
+    if (points.length < 2) {
+      container.innerHTML = `<p class="small muted" style="text-align:center;">Not enough data yet. Record a few attendance entries to see your trend.</p>`;
+      return;
+    }
+
+    const width = container.clientWidth || 600;
+    const height = 180;
+    const pad = 30;
+    const minY = 0;
+    const maxY = 100;
+
+    // Scale functions
+    const scaleX = (i) => pad + (i / (points.length - 1)) * (width - 2 * pad);
+    const scaleY = (y) => height - pad - ((y - minY) / (maxY - minY)) * (height - 2 * pad);
+
+    // Build the SVG path
+    let pathD = '';
+    points.forEach((p, i) => {
+      const x = scaleX(i);
+      const y = scaleY(p.y);
+      pathD += (i === 0 ? 'M' : 'L') + `${x},${y} `;
+    });
+
+    // Build dots
+    let dots = '';
+    points.forEach((p, i) => {
+      const x = scaleX(i);
+      const y = scaleY(p.y);
+      dots += `<circle cx="${x}" cy="${y}" r="4" fill="var(--primary)" />`;
+    });
+
+    // Build axis labels (simplified)
+    let labels = '';
+    points.forEach((p, i) => {
+      const x = scaleX(i);
+      labels += `<text x="${x}" y="${height - 8}" text-anchor="middle" font-size="10" fill="var(--muted)">${i + 1}</text>`;
+    });
+
+    const svg = `
+      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="overflow:visible;">
+        <!-- Grid lines -->
+        <line x1="${pad}" y1="${scaleY(100)}" x2="${width - pad}" y2="${scaleY(100)}" stroke="var(--border)" stroke-dasharray="2,2" />
+        <line x1="${pad}" y1="${scaleY(75)}" x2="${width - pad}" y2="${scaleY(75)}" stroke="var(--border)" stroke-dasharray="2,2" />
+        <line x1="${pad}" y1="${scaleY(50)}" x2="${width - pad}" y2="${scaleY(50)}" stroke="var(--border)" stroke-dasharray="2,2" />
+        <!-- Target line -->
+        <line x1="${pad}" y1="${scaleY(75)}" x2="${width - pad}" y2="${scaleY(75)}" stroke="var(--warning)" stroke-width="2" stroke-dasharray="4,4" />
+        <!-- Path -->
+        <path d="${pathD}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        ${dots}
+        ${labels}
+        <!-- Y-axis labels -->
+        <text x="5" y="${scaleY(100) + 4}" font-size="10" fill="var(--muted)">100%</text>
+        <text x="5" y="${scaleY(75) + 4}" font-size="10" fill="var(--muted)">75%</text>
+        <text x="5" y="${scaleY(50) + 4}" font-size="10" fill="var(--muted)">50%</text>
+      </svg>
+    `;
+    container.innerHTML = svg;
+  }
+
+  // --- 3. RISK PREDICTOR ---
+  function injectRiskPredictor() {
+    const dashboard = $('#page-dashboard');
+    if (!dashboard) return;
+    if ($('#bm-risk-card')) return;
+
+    const card = document.createElement('div');
+    card.id = 'bm-risk-card';
+    card.className = 'card';
+    card.style.marginTop = '18px';
+    card.innerHTML = `
+      <div class="card-title">
+        <span class="ti warning"><i data-lucide="alert-triangle"></i></span>
+        Risk Predictor
+      </div>
+      <div id="bm-risk-content"></div>
+    `;
+    dashboard.appendChild(card);
+    if (window.lucide) lucide.createIcons();
+    updateRiskPredictor();
+  }
+
+  function updateRiskPredictor() {
+    const container = $('#bm-risk-content');
+    if (!container) return;
+
+    const state = loadState();
+    const subjects = state.subjects || [];
+    if (subjects.length === 0) {
+      container.innerHTML = `<p class="small muted">Add subjects to see risk analysis.</p>`;
+      return;
+    }
+
+    // Simple risk: if the last 3 records for a subject are all 'absent' or 'cancelled', flag it.
+    const history = loadHistory();
+    const recent = history.slice(-20); // last 20 events
+
+    const riskSubjects = [];
+    subjects.forEach(sub => {
+      const subEvents = recent.filter(h => h.subjectName === sub.name);
+      const last3 = subEvents.slice(-3);
+      if (last3.length === 3 && last3.every(h => h.type === 'absent' || h.type === 'cancelled')) {
+        riskSubjects.push(sub);
+      }
+    });
+
+    if (riskSubjects.length === 0) {
+      container.innerHTML = `
+        <div class="ok-box">
+          <span class="ti success"><i data-lucide="check-circle-2"></i></span>
+          <div><b>No immediate risk</b><p class="small muted">No subject has three consecutive absences in your recent history.</p></div>
+        </div>`;
+    } else {
+      let html = '';
+      riskSubjects.forEach(sub => {
+        const p = pct(sub.attended, sub.conducted);
+        html += `
+          <div class="warn-item" style="margin-bottom:10px;">
+            <span class="ti danger"><i data-lucide="alert-triangle"></i></span>
+            <div>
+              <b>${sub.name}</b>
+              <p>Recent trend is concerning. Current: ${p !== null ? p.toFixed(2) + '%' : 'N/A'}. Consider attending upcoming classes.</p>
+            </div>
+          </div>`;
+      });
+      container.innerHTML = html;
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // --- 4. GOAL PLANNER (Injects into the Attendance Hub) ---
+  function injectGoalPlanner() {
+    const hub = $('#page-hub');
+    if (!hub) return;
+    if ($('#bm-goal-card')) return;
+
+    const card = document.createElement('div');
+    card.id = 'bm-goal-card';
+    card.className = 'card';
+    card.style.marginTop = '18px';
+    card.innerHTML = `
+      <div class="card-title">
+        <span class="ti"><i data-lucide="target"></i></span>
+        Goal Planner
+      </div>
+      <p class="small muted" style="margin-bottom:12px;">
+        Calculate how many classes you need to attend to reach a target percentage.
+      </p>
+      <div class="form-grid">
+        <label class="field">
+          <span>Subject</span>
+          <select id="bm-goal-subject" class="subj-select"></select>
+        </label>
+        <label class="field">
+          <span>Target (%)</span>
+          <input id="bm-goal-target" type="number" min="1" max="100" value="75" />
+        </label>
+        <label class="field">
+          <span>Remaining classes</span>
+          <input id="bm-goal-remaining" type="number" min="0" value="10" />
+        </label>
+      </div>
+      <button class="btn primary block" id="bm-goal-calc" type="button" style="margin-top:8px;">
+        <i data-lucide="calculator"></i> Calculate
+      </button>
+      <div id="bm-goal-result" style="margin-top:12px;"></div>
+    `;
+    hub.appendChild(card);
+    if (window.lucide) lucide.createIcons();
+    populateGoalSubjects();
+    $('#bm-goal-calc').addEventListener('click', calculateGoal);
+  }
+
+  function populateGoalSubjects() {
+    const state = loadState();
+    const select = $('#bm-goal-subject');
+    if (!select) return;
+    select.innerHTML = state.subjects.map(s =>
+      `<option value="${s.id}">${s.name}</option>`
+    ).join('');
+  }
+
+  function calculateGoal() {
+    const state = loadState();
+    const subjectId = $('#bm-goal-subject').value;
+    const target = parseFloat($('#bm-goal-target').value);
+    const remaining = parseInt($('#bm-goal-remaining').value, 10);
+    const resultDiv = $('#bm-goal-result');
+
+    if (!subjectId || isNaN(target) || isNaN(remaining) || target <= 0 || target > 100 || remaining < 0) {
+      resultDiv.innerHTML = `<p class="form-err">Please enter valid values.</p>`;
+      return;
+    }
+
+    const subject = state.subjects.find(s => s.id === subjectId);
+    if (!subject) return;
+
+    const currentAttended = subject.attended;
+    const currentConducted = subject.conducted;
+    const targetFrac = target / 100;
+
+    // Solve for x: (currentAttended + x) / (currentConducted + remaining) >= targetFrac
+    // => currentAttended + x >= targetFrac * (currentConducted + remaining)
+    // => x >= targetFrac * (currentConducted + remaining) - currentAttended
+    const needed = Math.ceil(targetFrac * (currentConducted + remaining) - currentAttended);
+
+    if (needed <= 0) {
+      resultDiv.innerHTML = `
+        <div class="ok-box">
+          <span class="ti success"><i data-lucide="check-circle-2"></i></span>
+          <div><b>You're on track!</b><p class="small muted">Even if you attend 0 of the remaining ${remaining} classes, you'll meet or exceed ${target}%.</p></div>
+        </div>`;
+    } else if (needed > remaining) {
+      resultDiv.innerHTML = `
+        <div class="warn-item">
+          <span class="ti danger"><i data-lucide="alert-triangle"></i></span>
+          <div><b>Goal is not achievable</b><p class="small muted">You would need to attend ${needed} classes, but only ${remaining} remain. Consider lowering your target.</p></div>
+        </div>`;
+    } else {
+      const finalPct = ((currentAttended + needed) / (currentConducted + remaining)) * 100;
+      resultDiv.innerHTML = `
+        <div class="result success">
+          <div class="result-top">
+            <span class="result-big">${needed}</span>
+            <span class="result-unit">classes</span>
+          </div>
+          <p>Attend at least <b>${needed}</b> of the remaining <b>${remaining}</b> classes to reach <b>${target}%</b>.</p>
+          <p class="detail">Final attendance: ${finalPct.toFixed(2)}%</p>
+        </div>`;
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // --- INITIALIZATION ---
+  function init() {
+    // Wait for the main app to render
+    setTimeout(() => {
+      hookHistoryLogging();
+      injectTrendChart();
+      injectRiskPredictor();
+      injectGoalPlanner();
+    }, 1000);
+
+    // Re-render charts when the dashboard or hub is shown
+    window.addEventListener('hashchange', () => {
+      setTimeout(() => {
+        renderTrendChart();
+        updateRiskPredictor();
+        populateGoalSubjects();
+      }, 300);
+    });
+  }
+
+  // Start when the DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
