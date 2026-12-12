@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BunkMate — Attend Smart. Bunk Safe.</title>
 <meta name="theme-color" content="#17152D">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BunkMate: Attend Smart. Bunk Safe.">
+<meta property="og:description" content="Attendance and recovery simulator for college students: safe bunks, recovery plans and what-if predictions.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BunkMate","applicationCategory":"EducationalApplication","operatingSystem":"Any","description":"Attendance and recovery simulator for college students."}</script>
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('bunkmate.theme')||'royal')}catch(e){}</script>
 <meta name="description" content="BunkMate is an attendance and recovery simulator for college students. Attend Smart. Bunk Safe.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238B5CF6'/%3E%3Cpath d='M9 16.5l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -384,6 +391,38 @@ kbd{background:var(--card-in);padding:3px 7px;border-radius:6px;font-family:ui-m
 }
 @media (max-width:380px){ .g-4{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Extras ---------- */
+body{zoom:var(--xfs,1)}
+.xprog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--primary);z-index:60}
+.xskip{position:fixed;left:-999px;top:8px;z-index:70;background:var(--primary);color:#fff;padding:8px 14px;border-radius:8px}
+.xskip:focus{left:8px}
+.xnet{position:fixed;top:64px;left:0;right:0;background:var(--danger);color:#fff;text-align:center;padding:4px 10px;font-size:13px;z-index:45}
+.xcomp .card{padding:14px}.xcomp .grid,.xcomp .stack{gap:10px}.xcomp .main{padding-top:76px}
+.xfocus .topbar,.xfocus .sidebar,.xfocus .xfab{display:none}.xfocus .main{margin-left:0;padding-top:24px}
+.xrm *{animation:none!important;transition:none!important}
+.xfab{position:fixed;right:20px;bottom:20px;width:52px;height:52px;border-radius:50%;background:var(--primary);color:#fff;font-size:26px;line-height:1;box-shadow:var(--shadow);z-index:35}
+.toasts{bottom:88px!important}
+.xmenu{position:fixed;z-index:60;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:6px;min-width:210px;box-shadow:0 12px 32px rgba(8,6,24,.5);display:flex;flex-direction:column}
+#xfm{right:20px;bottom:84px}
+.xmenu button,#xpl button{text-align:left;padding:9px 12px;border-radius:8px;color:var(--text);width:100%}
+.xmenu button:hover,#xpl button:hover,#xpl .on{background:rgba(139,92,246,.17)}
+.xm{position:fixed;inset:0;background:rgba(8,6,24,.75);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px;overflow-y:auto;backdrop-filter:blur(4px)}
+.xb{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;max-width:560px;width:100%;box-shadow:var(--shadow)}
+.xb h2{font-size:18px;font-weight:700;margin-bottom:14px}
+.xrow{display:flex;gap:10px;align-items:center;margin-bottom:12px}.xrow input{width:auto}
+#xpl{margin-top:10px;max-height:50vh;overflow:auto;display:flex;flex-direction:column}
+.xbell{position:relative}
+.xdot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.xbc{font-size:12.5px;color:var(--muted);margin-bottom:6px}.xbc a{color:var(--secondary);text-decoration:none}
+.xtour{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:1100;background:var(--card);border:1px solid var(--primary);border-radius:14px;padding:16px;max-width:340px;width:calc(100% - 32px);box-shadow:var(--shadow)}
+.xtour p{margin-bottom:12px}
+.xhl{outline:3px solid var(--primary);outline-offset:3px}
+@media print{
+  .topbar,.sidebar,.scrim,.xfab,.xprog,.xmenu,.xnet,.toasts,.xbell,.xskip{display:none!important}
+  html[data-theme]{--bg:#fff;--card:#fff;--card-in:#f3f3f3;--text:#000;--muted:#444;--border:#bbb;--track:#ddd;--shadow:none}
+  body{zoom:1}.main{margin:0;padding:0}.card{break-inside:avoid}
+}
 </style>
 </head>
 <body>
