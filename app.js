@@ -26,7 +26,7 @@
         '<div id="liE" style="color:#F87171;font-size:13px;margin-bottom:12px;min-height:18px;"></div>' +
         '<button id="liS" style="width:100%;padding:12px;background:#8B5CF6;color:#fff;border:0;border-radius:10px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px;"></button>' +
       '</div>';
-    document.body.appendChild(ov);
+    document.body.appendChild(ov);var pw=document.getElementById('liP'),tg=document.createElement('label');tg.style.cssText='display:flex;gap:8px;align-items:center;font-size:12.5px;color:#A7A2BD;margin:-4px 0 12px;cursor:pointer';tg.innerHTML='<input type="checkbox" style="width:auto"> Show password';tg.firstChild.onchange=function(){pw.type=this.checked?'text':'password'};pw.after(tg);
 
     var mode = 'login';
     function setMode(m) {
@@ -829,7 +829,7 @@ function showShortcutsModal() {
     ['4','Reports'],['5','Holidays & Cancelled'],['6','Settings'],
     ['P','Mark Present (Hub)'],['A','Mark Absent (Hub)'],['C','Mark Cancelled (Hub)'],
     ['B','Calculate safe bunks (Hub)'],['R','Calculate recovery (Hub)'],
-    ['Ctrl+S','Save'],['?','This help'],['Esc','Close / dismiss']
+    ['Ctrl+S','Save'],['Ctrl+K','Command palette'],['Ctrl+Z / Ctrl+Y','Undo / redo changes'],['F','Focus mode'],['?','This help'],['Esc','Close / dismiss']
   ];
   const m = document.createElement('div');
   m.id = 'shortcutsModal';
@@ -888,5 +888,130 @@ document.addEventListener('keydown', e => {
     if (k === 'r') { runRecovery(); return; }
   }
 });
+
+
+/* ======================= EXTRAS: NAVIGATION, PREFERENCES, HISTORY, TOOLS ======================= */
+const ls=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const NAMES=['Dashboard','Attendance Hub','Future Simulator','Reports & Analytics','Holidays & Cancelled','Settings'];
+const LANG={en:NAMES,hi:['डैशबोर्ड','उपस्थिति केंद्र','भविष्य सिम्युलेटर','रिपोर्ट','छुट्टियाँ और रद्द','सेटिंग्स'],te:['డాష్‌బోర్డ్','హాజరు కేంద్రం','భవిష్యత్ సిమ్యులేటర్','నివేదికలు','సెలవులు & రద్దు','సెట్టింగ్‌లు'],ur:['ڈیش بورڈ','حاضری مرکز','مستقبل سمیلیٹر','رپورٹس','چھٹیاں اور منسوخ','سیٹنگز']};
+const USR=window.__BUNKMATE_USER||'guest',HK='bunkmate.hist.'+USR,LK='bunkmate.log.'+USR,PK='bunkmate.prefs';
+const P=Object.assign({fs:1,den:0,foc:0,acc:'',lang:'en',rm:0},ls(PK,{}));
+
+/* modal helper */
+const xc=()=>{const m=$('#xm');if(m)m.remove()};
+const xm=h=>{xc();const m=document.createElement('div');m.id='xm';m.className='xm';m.innerHTML='<div class="xb">'+h+'</div>';m.onclick=e=>{if(e.target===m)xc()};document.body.appendChild(m);refreshIcons();return m};
+const xmenu=(el,items)=>{el.innerHTML=items.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-i]');if(b){el.hidden=true;items[+b.dataset.i][1]()}}};
+
+/* preferences: text size, density, focus mode, accent colour, navigation language + RTL, reduced motion */
+function xapply(){const b=document.body,r=document.documentElement;b.style.setProperty('--xfs',P.fs);b.classList.toggle('xcomp',!!P.den);b.classList.toggle('xfocus',!!P.foc);b.classList.toggle('xrm',!!P.rm);
+if(P.acc){r.style.setProperty('--primary',P.acc);r.style.setProperty('--primary-hi',P.acc)}else{r.style.removeProperty('--primary');r.style.removeProperty('--primary-hi')}
+r.lang=P.lang;r.dir=P.lang==='ur'?'rtl':'ltr';$$('.nav-item').forEach((n,i)=>{n.lastChild.textContent=LANG[P.lang][i]});ss(PK,P);
+if(P.foc&&!xapply.n){xapply.n=1;toast('Focus mode on. Press Esc to exit.','success')}if(!P.foc)xapply.n=0}
+function xprefs(){const m=xm(`<h2>Preferences</h2><label class="field"><span>Text size</span><input id="xfs" type="range" min="0.85" max="1.3" step="0.05" value="${P.fs}"></label>
+<label class="xrow"><input type="checkbox" id="xden"${P.den?' checked':''}> Compact density</label>
+<label class="xrow"><input type="checkbox" id="xfoc"${P.foc?' checked':''}> Focus mode (hides navigation, Esc exits)</label>
+<label class="xrow"><input type="checkbox" id="xrm"${P.rm?' checked':''}> Reduce motion</label>
+<label class="field"><span>Accent colour</span><input id="xacc" type="color" value="${P.acc||'#8B5CF6'}" style="height:42px;padding:4px"></label>
+<label class="field"><span>Navigation language</span><select id="xlg"><option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="ur">اردو (RTL)</option></select></label>
+<div class="row-actions"><button class="btn ghost sm" data-x="exp">Backup (JSON)</button><button class="btn ghost sm" data-x="imp">Import backup</button><button class="btn ghost sm" data-x="csv">Export CSV</button><button class="btn ghost sm" data-x="print">Print / PDF</button><button class="btn ghost sm" data-x="reset">Reset look</button><button class="btn danger-ghost sm" data-x="del">Delete my account</button></div>`);
+$('#xlg',m).value=P.lang;
+const h=e=>{const t=e.target;if(t.id==='xfs')P.fs=+t.value;else if(t.id==='xden')P.den=+t.checked;else if(t.id==='xfoc'){P.foc=+t.checked;if(P.foc)xc()}else if(t.id==='xrm')P.rm=+t.checked;else if(t.id==='xacc')P.acc=t.value;else if(t.id==='xlg')P.lang=t.value;else return;xapply()};
+m.addEventListener('input',h);m.addEventListener('change',h);
+m.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;({exp:xexp,imp:ximp,csv:exportCsv,print:()=>{xc();setTimeout(print,150)},reset:()=>{Object.assign(P,{fs:1,den:0,foc:0,acc:'',lang:'en',rm:0});xapply();xc()},del:xdel})[b.dataset.x]()})}
+
+/* backup export / import / account deletion */
+function xexp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));a.download='bunkmate-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Backup downloaded.','success')}
+function ximp(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(!validData(d))throw 0;state=d;ui.last=null;save();ensureSelected();clearCalcResults();render();syncTargets();toast('Backup imported.','success')}catch(e){toast('That file is not a valid BunkMate backup.','danger')}};f.click()}
+function xdel(){if(!confirm('Delete your account and all its data from this device? This cannot be undone.'))return;try{const us=JSON.parse(localStorage.getItem('bunkmate.users')||'{}');delete us[window.__BUNKMATE_USER];localStorage.setItem('bunkmate.users',JSON.stringify(us));[KEY,HK,LK].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('bunkmate.session')}catch(e){}location.reload()}
+
+/* undo / redo, version history, change tracking and activity log */
+let snap=JSON.stringify(state),U=[],Rd=[],V=ls(HK,[]),LG=ls(LK,[]);
+function xlog(oldS){const om=new Map(JSON.parse(oldS).subjects.map(s=>[s.id,s])),out=[];
+state.subjects.forEach(s=>{const p=om.get(s.id);if(!p){out.push('Added · '+s.name);return}om.delete(s.id);const a=s.attended-p.attended,c=s.conducted-p.conducted,x=s.cancelled-p.cancelled;
+if(a===1&&c===1&&!x)out.push('Present · '+s.name);else if(!a&&c===1&&!x)out.push('Absent · '+s.name);else if(!a&&!c&&x===1)out.push('Cancelled · '+s.name);else if(a||c||x||p.name!==s.name||p.target!==s.target)out.push('Edited · '+s.name)});
+om.forEach(s=>out.push('Deleted · '+s.name));return out}
+const _save=save;
+save=function(){const ns=JSON.stringify(state);if(ns!==snap){U.push(snap);if(U.length>50)U.shift();Rd=[];const t=Date.now();xlog(snap).forEach(c=>LG.unshift({t,c}));LG=LG.slice(0,100);ss(LK,LG);V.unshift({t,s:snap});V=V.slice(0,15);ss(HK,V);snap=ns;xbell()}return _save()};
+function xmove(from,to,w){if(!from.length){toast('Nothing to '+w+'.','warning');return}const p=from.pop();let d;try{d=JSON.parse(p)}catch(e){return}if(!validData(d))return;to.push(snap);state=d;snap=p;_save();ui.last=null;ensureSelected();clearCalcResults();render();syncTargets();xbell();toast((w==='undo'?'Undone':'Redone')+'.','success')}
+function xhist(){const row=(v,i)=>{let d;try{d=JSON.parse(v.s)}catch(e){return''}const a=d.subjects.reduce((n,s)=>n+s.attended,0),c=d.subjects.reduce((n,s)=>n+s.conducted,0);return `<div class="crow"><span class="cn">${new Date(v.t).toLocaleString()}<br><span class="small muted">${d.subjects.length} subjects · ${fmtPct(pct(a,c),1)} overall</span></span><button class="btn ghost sm" data-r="${i}">Restore</button></div>`};
+const m=xm(`<h2>Version history</h2><p class="small muted" style="margin-bottom:12px">Each entry is the state just before a change. Undo: Ctrl+Z. Redo: Ctrl+Y.</p><div class="row-actions" style="margin-bottom:12px"><button class="btn ghost sm" data-u>Undo</button><button class="btn ghost sm" data-d>Redo</button></div>${V.length?V.map(row).join(''):'<p class="muted small">No earlier versions yet.</p>'}`);
+m.onclick=e=>{if(e.target===m){xc();return}const r=e.target.closest('[data-r]');
+if(r){try{const d=JSON.parse(V[+r.dataset.r].s);if(!validData(d))throw 0;state=d;save();ensureSelected();clearCalcResults();render();syncTargets();xc();toast('Version restored.','success')}catch(x){toast('Could not restore that version.','danger')}}
+else if(e.target.closest('[data-u]')){xc();xmove(U,Rd,'undo')}else if(e.target.closest('[data-d]')){xc();xmove(Rd,U,'redo')}}}
+
+/* notification centre + activity feed */
+const xalerts=()=>state.subjects.map(s=>({s,st:statusOf(s)})).filter(x=>x.st.key==='danger'||x.st.key==='warning');
+function xbell(){const d=$('#xdot');if(!d)return;const n=xalerts().filter(x=>x.st.key==='danger').length;d.textContent=n||'';d.hidden=!n}
+function xnotif(){const al=xalerts();xm(`<h2>Notifications</h2>${al.length?al.map(({s,st})=>{const p=pct(s.attended,s.conducted),r=recoveryNeeded(s.attended,s.conducted,s.target);return `<div class="warn-item"><span class="ti">${icon('triangle-alert')}</span><div><b>${esc(s.name)}: ${st.label}</b><p>${fmtPct(p)} now, target ${fmtT(s.target)}. ${st.key==='danger'?(isFinite(r)?'Attend the next '+pl(r,'class','classes')+' to recover.':'Target can no longer be reached.'):'One missed class could push this below target.'}</p></div></div>`}).join(''):`<div class="ok-box"><span class="ti success">${icon('check-circle-2')}</span><div><b>You're all clear</b></div></div>`}
+<h3 style="margin:18px 0 8px">Recent activity</h3>${LG.length?LG.slice(0,12).map(l=>`<div class="crow"><span class="cn">${esc(l.c)}</span><span class="small muted">${new Date(l.t).toLocaleString()}</span></div>`).join(''):'<p class="muted small">No changes yet.</p>'}`)}
+
+/* command palette (Ctrl/Cmd + K) */
+function xpal(){const m=xm('<input id="xpi" placeholder="Type a command, page or subject…" aria-label="Command palette"><div id="xpl"></div>');const inp=$('#xpi',m),list=$('#xpl',m);let it=[],k=0;
+const A=[...PAGES.map((p,i)=>['Go to '+NAMES[i],()=>goto(p)]),...state.subjects.map(s=>['Subject: '+s.name,()=>{ui.selected=s.id;ui.last=null;render();syncTargets();goto('hub')}]),
+['Quick attendance mode',showQuickMode],['Mark present (selected subject)',()=>record('present')],['Mark absent (selected subject)',()=>record('absent')],['Mark cancelled (selected subject)',()=>record('cancelled')],
+['Undo last change',()=>xmove(U,Rd,'undo')],['Redo',()=>xmove(Rd,U,'redo')],['Version history',xhist],['Notifications and activity',xnotif],['Preferences',xprefs],['Toggle focus mode',()=>{P.foc=P.foc?0:1;xapply()}],
+['Export CSV',exportCsv],['Print / save as PDF',()=>setTimeout(print,150)],['Backup data (JSON)',xexp],['Import backup',ximp],['Share my attendance',xshare],['Read summary aloud',xspeak],['Voice command',xvoice],['Take the tour',()=>xtour(0)],['Keyboard shortcuts',showShortcutsModal],
+...['royal','midnight','light'].map(t=>['Theme: '+t,()=>applyTheme(t)])];
+const draw=()=>{const q=inp.value.toLowerCase();it=A.filter(a=>a[0].toLowerCase().includes(q)).slice(0,9);k=Math.min(k,Math.max(0,it.length-1));list.innerHTML=it.map((a,i)=>`<button type="button" data-i="${i}"${i===k?' class="on"':''}>${esc(a[0])}</button>`).join('')||'<p class="muted small">No matches.</p>'};
+inp.oninput=()=>{k=0;draw()};
+inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();k=Math.min(it.length-1,k+1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();k=Math.max(0,k-1);draw()}else if(e.key==='Enter'&&it[k]){const f=it[k][1];xc();f()}};
+list.onclick=e=>{const b=e.target.closest('[data-i]');if(b){const f=it[+b.dataset.i][1];xc();f()}};draw();inp.focus()}
+
+/* share, read aloud, voice commands */
+async function xshare(){const T=totals(),tx=`My attendance on BunkMate: ${fmtPct(T.pct)} overall (${T.a}/${T.c}). `+state.subjects.map(s=>`${s.name} ${fmtPct(pct(s.attended,s.conducted),1)}`).join(', ');try{if(navigator.share)await navigator.share({title:'My attendance',text:tx});else{await navigator.clipboard.writeText(tx);toast('Summary copied.','success')}}catch(e){}}
+function xspeak(){const s=window.speechSynthesis;if(!s){toast('Speech is not supported here.','warning');return}s.cancel();const T=totals(),low=state.subjects.filter(x=>statusOf(x).key==='danger').map(x=>x.name);
+s.speak(new SpeechSynthesisUtterance(T.pct===null?'No classes recorded yet.':`Overall attendance is ${T.pct.toFixed(1)} percent. `+(low.length?'Below target: '+low.join(', ')+'.':'Every subject meets its target.')))}
+function xvoice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast('Voice commands are not supported in this browser.','warning');return}const r=new R();r.lang='en-IN';toast('Listening… try "go to reports", "mark present", "safe bunks", "undo".','success');
+r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase(),i=NAMES.findIndex(n=>t.includes(n.toLowerCase().split(' ')[0]));
+if(/present/.test(t))record('present');else if(/absent/.test(t))record('absent');else if(/cancel/.test(t))record('cancelled');else if(/bunk/.test(t)){goto('hub','card-bunk');runBunk()}else if(/undo/.test(t))xmove(U,Rd,'undo');else if(/read|summary/.test(t))xspeak();else if(i>=0)goto(PAGES[i]);else toast('Heard "'+t+'" but no command matched.','warning')};
+r.onerror=()=>toast('Voice input failed.','warning');r.start()}
+
+/* guided tour */
+function xtour(n){const S=[['#sidebar','Use the sidebar, or keys 1 to 6, to move between pages.'],['#brandBtn','Click the logo any time to return to the dashboard.'],['#xfab','Quick actions live here: record attendance, open the command palette and more.'],['#avatarBtn','Open settings and your profile here.']];
+$$('.xhl').forEach(e=>e.classList.remove('xhl'));const o=$('#xtour');if(o)o.remove();if(n>=S.length){ss('bunkmate.tour',1);return}
+const el=$(S[n][0]);if(el)el.classList.add('xhl');const c=document.createElement('div');c.id='xtour';c.className='xtour';
+c.innerHTML=`<p>${S[n][1]}</p><div class="row-actions"><button class="btn ghost sm" data-s>Skip</button><button class="btn primary sm" data-n>${n<S.length-1?'Next':'Done'}</button></div>`;
+c.onclick=e=>{if(e.target.closest('[data-s]'))xtour(9);else if(e.target.closest('[data-n]'))xtour(n+1)};document.body.appendChild(c)}
+
+/* injected UI: progress bar, skip link, floating action button, context menu, bell, suggestions */
+document.body.insertAdjacentHTML('afterbegin','<button class="xskip" id="xskip" type="button">Skip to content</button><div class="xprog" id="xprog"></div>');
+document.body.insertAdjacentHTML('beforeend','<button class="xfab" id="xfab" type="button" aria-label="Quick actions" aria-expanded="false">＋</button><div class="xmenu" id="xfm" hidden></div><div class="xmenu" id="xcm" hidden></div><div class="xnet" id="xnet" hidden>You are offline. Your data is saved on this device and everything still works.</div><datalist id="xsug">'+['Mathematics','Physics','Chemistry','Biology','English','Programming','Data Structures','Electronics','Economics','History'].map(s=>`<option value="${s}">`).join('')+'</datalist>');
+$('#xskip').onclick=()=>{const c=$('.content');c.tabIndex=-1;c.focus()};
+$('#mName').setAttribute('list','xsug');
+$('#avatarBtn').insertAdjacentHTML('beforebegin','<button class="avatar xbell" id="xbell" type="button" aria-label="Notifications"><i data-lucide="bell"></i><span class="xdot" id="xdot" hidden></span></button>');
+$('#xbell').onclick=xnotif;
+xmenu($('#xfm'),[['⚡ Quick attendance mode',showQuickMode],['✔ Present (selected subject)',()=>record('present')],['✘ Absent (selected subject)',()=>record('absent')],['⊘ Cancelled (selected subject)',()=>record('cancelled')],['⌕ Command palette (Ctrl K)',xpal],['↑ Back to top',()=>scrollTo({top:0,behavior:'smooth'})]]);
+xmenu($('#xcm'),[['Dashboard',()=>goto('dashboard')],['Attendance Hub',()=>goto('hub')],['Quick attendance mode',showQuickMode],['Undo',()=>xmove(U,Rd,'undo')],['Redo',()=>xmove(Rd,U,'redo')],['Command palette',xpal],['Preferences',xprefs],['Print / PDF',()=>setTimeout(print,150)]]);
+$('#xfab').onclick=()=>{const m=$('#xfm');m.hidden=!m.hidden;$('#xfab').setAttribute('aria-expanded',!m.hidden)};
+addEventListener('contextmenu',e=>{if(e.target.closest('input,select,textarea,.xb'))return;e.preventDefault();const c=$('#xcm');c.hidden=false;c.style.left=Math.max(4,Math.min(e.clientX,innerWidth-220))+'px';c.style.top=Math.max(4,Math.min(e.clientY,innerHeight-320))+'px'});
+document.addEventListener('click',e=>{if(!e.target.closest('#xcm'))$('#xcm').hidden=true;if(!e.target.closest('#xfm,#xfab'))$('#xfm').hidden=true});
+
+/* scroll progress and swipe navigation between pages */
+addEventListener('scroll',()=>{$('#xprog').style.width=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100+'%'},{passive:true});
+let tx=0,ty=0,sk=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;sk=e.target.closest('input,select,.tbl-wrap,.xb,#quickMode')},{passive:true});
+addEventListener('touchend',e=>{if(sk)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)<90||Math.abs(dy)>50)return;const i=PAGES.indexOf(ui.page)+(dx<0?1:-1);if(i>=0&&i<PAGES.length)goto(PAGES[i])},{passive:true});
+
+/* keyboard: Ctrl+K palette, Ctrl+Z / Ctrl+Y undo and redo, F focus mode, Esc closes things */
+document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+if(mod&&k==='k'){e.preventDefault();$('#xm')?xc():xpal();return}
+if(e.key==='Escape'){xc();$('#xfm').hidden=true;$('#xcm').hidden=true;if($('#xtour'))xtour(9);if(P.foc){P.foc=0;xapply()}return}
+if(/^(input|select|textarea)$/i.test(e.target.tagName||'')||$('#xm'))return;
+if(mod&&k==='z'&&!e.shiftKey){e.preventDefault();xmove(U,Rd,'undo')}else if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();xmove(Rd,U,'redo')}else if(!mod&&!e.altKey&&k==='f'){P.foc=P.foc?0:1;xapply()}});
+
+/* page titles, breadcrumbs, aria-current */
+const _sp=showPage;
+showPage=function(n){_sp(n);const i=PAGES.indexOf(ui.page);document.title=NAMES[i]+' · BunkMate';
+$$('.nav-item').forEach(b=>b.dataset.nav===ui.page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+const h=$('#page-'+ui.page+' h1');if(h&&!$('.xbc',h.parentNode)){const b=document.createElement('nav');b.className='xbc';b.setAttribute('aria-label','Breadcrumb');b.innerHTML='<a href="#dashboard">BunkMate</a> / '+esc(NAMES[i]);h.before(b)}};
+
+/* offline detection, error log, service worker (PWA) */
+const xnet=()=>{$('#xnet').hidden=navigator.onLine};
+addEventListener('online',xnet);addEventListener('offline',xnet);xnet();
+addEventListener('error',e=>{const L=ls('bunkmate.errors',[]);L.unshift({t:Date.now(),m:String(e.message)});ss('bunkmate.errors',L.slice(0,20))});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+xapply();xbell();showPage(ui.page);
+if(window.__BUNKMATE_USER&&!ls('bunkmate.tour',0))setTimeout(()=>xtour(0),900);
 
 })();
