@@ -1,0 +1,11 @@
+{
+  "name": "BunkMate",
+  "short_name": "BunkMate",
+  "description": "Attend Smart. Bunk Safe.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17152D",
+  "theme_color": "#17152D",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
